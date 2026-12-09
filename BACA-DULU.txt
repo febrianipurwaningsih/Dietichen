@@ -1,5 +1,5 @@
 ================================================
- DIETICHEN v3 — Worksheet Digital Pengawas Gizi MBG
+ DIETICHEN v3.1 — Worksheet Digital Pengawas Gizi MBG
  by Febriani Purwaningsih, S.Gz, Dietisien
 ================================================
 
@@ -7,33 +7,39 @@ CARA PAKAI (TANPA INSTALASI):
 1. Simpan seluruh isi folder ini dalam SATU folder (jangan pisahkan berkasnya).
 2. Buka berkas "index.html" dengan peramban apa pun (Chrome, Edge, Firefox, Opera).
    Dua klik index.html sudah cukup; tidak perlu internet maupun server.
-3. Klik "Mulai Kerja!" untuk membuka workspace.
+3. Isi Nama Pengawas Gizi, pilih kategori penerima manfaat, lalu susun menu.
 
 FITUR SINGKAT:
+- Identitas Pengawas Gizi           : nama & jabatan pengawas gizi diisi di
+  panel paling atas; otomatis tercantum pada Etiket Makanan dan rekap Excel.
 - Penerima Manfaat & Target AKG 2019 : 6 kategori (TK/PAUD, SD, SMP, SMA,
-  Ibu Hamil, Ibu Menyusui) dengan rincian umur/jenis kelamin/trimester/periode
-  menyusui sesuai Permenkes No. 28 Tahun 2019, plus baris "Rata-rata
-  Kecukupan Gizi" per kategori. Tabel AKG ditata dua kolom berdampingan dan
-  bisa di-minimize agar fokus ke pengisian menu.
+  Ibu Hamil, Ibu Menyusui). Rentang usia pada tabel hanya REFERENSI angka
+  kecukupan gizi (Permenkes No. 28/2019) — tidak perlu dipilih.
+  Pembanding menu adalah RATA-RATA AKG kategori dikali 35% (porsi makan
+  siang sesuai anjuran MBG), ditampilkan jelas pada panel AKG.
 - Generator & Kontrol Menu           : SATU tabel terpadu — bahan dengan nama
-  menu yang sama otomatis menjadi satu hidangan (sel menu menyatu), gizi &
-  food cost dihitung menyeluruh. Pilih bahan dari 1.146 data TKPI 2019;
-  %BDD ditarik otomatis dari TKPI (tidak diisi manual), berat kotor dan
-  kandungan gizi dihitung otomatis dari gramasi berat bersih.
-- Pemenuhan AKG                      : nilai tercapai vs target + persentase
-  (17 zat gizi; Vitamin A dihitung sebagai RE).
+  menu yang sama otomatis menjadi satu hidangan; gizi & food cost dihitung
+  menyeluruh. Pilih bahan dari 1.146 data TKPI 2019; %BDD ditarik otomatis.
+  Tombol "Tambah bahan" berada tepat di bawah tiap kelompok menu di dalam
+  tabel; tombol "Tambah Menu" berada di bawah tabel. Hapus bahan dengan
+  ikon tong sampah merah di sebelah nama bahan.
+- Pemenuhan Gizi Makan Siang         : nilai tercapai dibandingkan dengan
+  35% rata-rata AKG kategori penerima manfaat + persentase (17 zat gizi;
+  Vitamin A dihitung sebagai RE).
 - Food Cost                          : target harga per porsi, harga/kg per bahan,
   komponen bumbu (nominal atau % dari food cost bahan), % terhadap target.
-- Analisis Kebutuhan Belanja (opsional) : jumlah porsi + buffer stock, kebutuhan
-  per bahan dalam gram & kilogram beserta total harganya.
-- Etiket Makanan                     : kartu siap cetak (tombol Cetak) + unduh
-  gambar PNG sesuai ukuran etiket; memuat penerima manfaat, jumlah penerima,
-  daftar menu, gizi makro, harga per porsi, dan tanggal cetak.
-- Unduh Excel (.xlsx)                : rekap lengkap & rapi (6 lembar kerja,
-  header berulang saat dicetak, teks otomatis membungkus).
-- Penyimpanan lokal & Ekspor-Impor JSON : data tersimpan otomatis di peramban,
-  dapat dipindahkan antarperangkat lewat berkas JSON. Tombolnya berada di
-  bagian bawah panel Generator & Kontrol Menu ("Berkas & data").
+- Analisis Kebutuhan Belanja (opsional) : jumlah porsi + BUFFER STOCK PER BAHAN
+  (mis. ayam 10%, tempe 15% — diatur sendiri per bahan), kebutuhan per bahan
+  dalam gram & kilogram beserta total harganya.
+- Etiket Makanan                     : kartu siap cetak + unduh gambar PNG;
+  memuat nama pengawas gizi, penerima manfaat, jumlah penerima, daftar menu,
+  gizi makro, harga per porsi, dan tanggal cetak. Lisensi kecil di kanan bawah.
+- Unduh Excel (.xlsx)                : tombolnya berada DI BAWAH Analisis
+  Kebutuhan Belanja. Rekap lengkap & rapi (6 lembar kerja, header berulang
+  saat dicetak, teks otomatis membungkus) — memuat nama pengawas gizi,
+  pembanding 35% rata-rata AKG, dan buffer per bahan.
+- Penyimpanan lokal                  : data tersimpan otomatis di peramban
+  (localStorage) — tidak perlu tombol simpan.
 
 CATATAN PENTING:
 - Semua perhitungan berjalan di sisi klien (peramban); tidak ada data yang
@@ -43,12 +49,11 @@ CATATAN PENTING:
   dari sumber resminya.
 - 1.129 bahan diambil persis dari lampiran PDF TKPI 2019 (halaman 17-70).
   17 bahan serealia awal (AR001-AR017, termasuk "Beras giling, mentah")
-  dilengkapi dari buku TKPI 2019 Kemenkes yang sama — halaman tabel sebelum
-  rentang lampiran Anda — dengan angka persis sumber resmi.
+  dilengkapi dari buku TKPI 2019 Kemenkes yang sama dengan angka persis
+  sumber resmi.
 - Bahan yang kolom BDD-nya tidak tercantum pada TKPI (ditandai "-") otomatis
   dianggap BDD 100% dan diberi keterangan; silakan ubah bila diperlukan.
-- Untuk memakai di banyak perangkat: salin folder ini, atau gunakan tombol
-  Ekspor JSON di satu perangkat lalu Impor JSON di perangkat lain.
+- Untuk memakai di banyak perangkat: salin folder ini ke perangkat lain.
 
 Struktur berkas:
   index.html            - halaman utama (buka ini)

@@ -15,7 +15,7 @@
     <div class="brand">
       <span class="brand-logo-chip"><img src="assets/logo192.png" alt="Logo Dietichen" class="brand-logo"></span>
       <div class="brand-text">
-        <span class="brand-name">Dietichen <em class="ver-chip">v3</em></span>
+        <span class="brand-name">Dietichen</span>
         <span class="brand-sub">Worksheet Digital Pengawas Gizi — Program MBG</span>
       </div>
     </div>
@@ -78,27 +78,40 @@
   <!-- ================= WORKSPACE ================= -->
   <section id="view-workspace" class="view hidden">
 
-    <!-- Panel 1: Penerima Manfaat & Target AKG -->
+    <!-- Panel 1: Identitas Pengawas Gizi -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>&#128100; Identitas Pengawas Gizi</h2>
+      </div>
+      <div class="pengawas-bar">
+        <div class="pengawas-field pengawas-nama">
+          <label for="inPengawas">Nama Pengawas Gizi</label>
+          <input type="text" class="diet-input" id="inPengawas" placeholder="Tulis nama lengkap Anda…" autocomplete="name">
+        </div>
+        <div class="pengawas-field">
+          <label for="inPengawasJabatan">Jabatan / Satuan Kerja <span class="lbl-soft">(opsional)</span></label>
+          <input type="text" class="diet-input" id="inPengawasJabatan" placeholder="Contoh: Pengawas Gizi — SPPG">
+        </div>
+        <span class="pengawas-hint">Nama ini otomatis tercantum pada etiket makanan dan rekap Excel.</span>
+      </div>
+    </div>
+
+    <!-- Panel 2: Penerima Manfaat & Target AKG -->
     <div class="panel">
       <div class="panel-head">
         <h2>&#127919; Penerima Manfaat &amp; Target AKG 2019</h2>
-        <span class="panel-hint">Pilih kategori penerima manfaat, lalu tentukan kelompok umur / jenis kelamin / kondisi agar target gizi akurat dan transparan.</span>
+        <span class="panel-hint">Pilih kategori penerima manfaat. Rentang usia pada tabel hanya referensi angka kecukupan gizi — pembanding menu adalah <b>rata-rata AKG kategori</b> dikali <b>35%</b> (porsi makan siang).</span>
       </div>
       <div class="kategori-grid" id="kategoriGrid"></div>
-      <div class="detail-bar" id="detailBar"></div>
       <div class="akg-panel" id="akgPanel"></div>
     </div>
 
-    <!-- Panel 2: Generator & Kontrol Menu -->
+    <!-- Panel 3: Generator & Kontrol Menu -->
     <div class="panel">
       <div class="panel-head">
         <h2>&#127869;&#65039; Generator &amp; Kontrol Menu</h2>
-        <div class="panel-actions">
-          <button type="button" class="btn btn-accent" id="btnExcel">&#8681; Unduh Excel (.xlsx)</button>
-          <button type="button" class="btn btn-primary" id="btnTambahMenu">+ Tambah Menu</button>
-        </div>
       </div>
-      <div id="menuEmpty" class="empty-note hidden">Belum ada bahan. Klik <b>+ Tambah Menu</b> untuk mulai menyusun.</div>
+      <div id="menuEmpty" class="empty-note hidden">Belum ada bahan. Tulis menu &amp; bahan pertama Anda pada tabel di bawah ini.</div>
       <div class="menu-grid">
         <div class="menu-left">
           <div class="tbl-wrap"><table class="tbl-bahan" id="tblBahan">
@@ -109,7 +122,7 @@
               <th class="small">Berat<br>Bersih (g)</th><th class="small">%BDD<br>(TKPI)</th>
               <th class="small">Berat<br>Kotor (g)</th><th class="small">Energi<br>(kkal)</th>
               <th class="small">Protein<br>(g)</th><th class="small">Lemak<br>(g)</th><th class="small">KH<br>(g)</th>
-              <th class="small" title="Rincian zat gizi lengkap">&#9432;</th><th></th>
+              <th class="small" title="Rincian zat gizi lengkap">&#9432;</th>
             </tr></thead>
             <tbody id="tbBahan"></tbody>
             <tfoot><tr>
@@ -119,22 +132,15 @@
               <td class="cell-num" data-calc="tot-bk">0</td>
               <td class="cell-num" data-calc="tot-energi">0</td><td class="cell-num" data-calc="tot-protein">0</td>
               <td class="cell-num" data-calc="tot-lemak">0</td><td class="cell-num" data-calc="tot-kh">0</td>
-              <td colspan="2"></td>
+              <td></td>
             </tr></tfoot>
           </table></div>
           <div class="tbl-hint-mobile">&#9664; Geser tabel untuk melihat seluruh kolom &#9654;</div>
-          <div class="row-actions">
-            <button type="button" class="btn btn-secondary" id="btnTambahBahan">+ Tambah Bahan</button>
-            <span class="row-hint">Bahan dengan menu yang sama otomatis menjadi satu hidangan; seluruh gizi &amp; food cost dihitung menyeluruh.</span>
-          </div>
           <div class="akg-compare" id="akgCompare"></div>
           <div class="belanja" id="belanjaWrap"></div>
-          <div class="berkas-bar">
-            <span class="berkas-lbl">&#128190; Berkas &amp; data:</span>
-            <button type="button" class="btn btn-xs btn-secondary" id="btnEksporJson">&#128196; Ekspor JSON</button>
-            <label class="btn btn-xs btn-secondary" for="fileImpor">&#128230; Impor JSON<input type="file" id="fileImpor" accept=".json,application/json" hidden></label>
-            <button type="button" class="btn btn-xs btn-danger" id="btnReset">&#128465; Hapus Data</button>
-            <span class="save-status" id="saveStatus"></span>
+          <div class="excel-bar" id="excelBar">
+            <span class="excel-lbl">&#128202; Rekap lengkap pekerjaan Anda:</span>
+            <button type="button" class="btn btn-accent" id="btnExcel">&#8681; Unduh Excel (.xlsx)</button>
           </div>
         </div>
         <div class="menu-right">

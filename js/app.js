@@ -78,42 +78,48 @@
   ];
   const MAIN_COMPARE = ['energi', 'protein', 'lemak', 'kh', 'serat'];
 
-  /* ============ 4. State (v2 — tabel terpadu) ============ */
-  const LS_KEY = 'dietichen_v2';
+  /* ============ 4. State (v3 — tabel terpadu, buffer per bahan) ============ */
+  const LS_KEY = 'dietichen_v3';
+  const LS_KEY_V2 = 'dietichen_v2';
   const LS_KEY_V1 = 'dietichen_v1';
+  const PORSI_SIANG = 0.35; // makan siang = 35% AKG (1 porsi MBG)
   let state = defaultState();
 
   function defaultState() {
     return {
-      kategori: 'tk_paud', detail: 'anak_4_6', kondisi: null,
-      rows: [],                      // [{id, menu, nama, kode, bb, harga}]
+      pengawas: { nama: '', jabatan: '' },
+      kategori: 'tk_paud',
+      rows: [],                      // [{id, menu, nama, kode, bb, harga, buffer}]
       jumlahPM: 0,
       targetHarga: 0,
       bumbu: { aktif: false, mode: 'nominal', nilai: 0 },
-      belanja: { aktif: false, buffer: 0 },
+      belanja: { aktif: false, bufferDefault: 10 },
       akgCollapsed: false,
       updatedAt: null
     };
   }
   function newRow(menu) {
-    return { id: uid('b'), menu: menu || '', nama: '', kode: null, bb: 0, harga: 0 };
+    return { id: uid('b'), menu: menu || '', nama: '', kode: null, bb: 0, harga: 0, buffer: 10 };
   }
+  function bufOf(b) { const n = parseNum(b.buffer); return isNaN(n) || n < 0 ? 0 : n; }
 
   let saveTimer = null;
+  let lastSaveLabel = '';
   function saveState() {
     state.updatedAt = new Date().toISOString();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
         localStorage.setItem(LS_KEY, JSON.stringify(state));
-        const el = $('#saveStatus');
-        if (el) el.textContent = '✓ tersimpan otomatis ' +
+        lastSaveLabel = 'tersimpan otomatis ' +
           new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        const el = $('#saveStatus');
+        if (el) el.textContent = lastSaveLabel;
       } catch (e) { /* kuota penuh dsb. */ }
     }, 350);
   }
 
-  /* v1 (menus terpisah) -> v2 (rows terpadu) */
+  /* v1 (menus terpisah) -> v3 (rows terpadu) */
   function migrateV1(s) {
     if (!s || !Array.isArray(s.menus)) return null;
     const rows = [];
@@ -121,20 +127,21 @@
       (m.bahan || []).forEach(b => {
         rows.push({
           id: uid('b'), menu: m.nama || '', nama: b.nama || '',
-          kode: b.kode || null, bb: parseNum(b.bb) || 0, harga: parseNum(b.harga) || 0
+          kode: b.kode || null, bb: parseNum(b.bb) || 0, harga: parseNum(b.harga) || 0, buffer: 10
         });
       });
     });
     const first = s.menus[0] || {};
     return {
-      kategori: s.kategori, detail: s.detail, kondisi: s.kondisi,
+      pengawas: { nama: '', jabatan: '' },
+      kategori: s.kategori,
       rows: rows,
       jumlahPM: first.belanja ? (parseNum(first.belanja.porsi) || 0) : 0,
       targetHarga: parseNum(first.targetHarga) || 0,
       bumbu: Object.assign({ aktif: false, mode: 'nominal', nilai: 0 }, first.bumbu),
       belanja: {
         aktif: !!(first.belanja && first.belanja.aktif),
-        buffer: first.belanja ? (parseNum(first.belanja.buffer) || 0) : 0
+        bufferDefault: first.belanja ? (parseNum(first.belanja.buffer) || 10) : 10
       }
     };
   }
@@ -143,12 +150,14 @@
     if (!s) return defaultState();
     if (!Array.isArray(s.rows) && Array.isArray(s.menus)) s = migrateV1(s) || defaultState();
     const out = Object.assign(defaultState(), s);
+    out.pengawas = Object.assign({ nama: '', jabatan: '' }, out.pengawas);
     out.rows = (out.rows || []).map(b => ({
       id: b.id || uid('b'), menu: b.menu || '', nama: b.nama || '',
-      kode: b.kode || null, bb: parseNum(b.bb) || 0, harga: parseNum(b.harga) || 0
+      kode: b.kode || null, bb: parseNum(b.bb) || 0, harga: parseNum(b.harga) || 0,
+      buffer: (b.buffer == null) ? 10 : (parseNum(b.buffer) || 0)
     }));
     out.bumbu = Object.assign({ aktif: false, mode: 'nominal', nilai: 0 }, out.bumbu);
-    out.belanja = Object.assign({ aktif: false, buffer: 0 }, out.belanja);
+    out.belanja = Object.assign({ aktif: false, bufferDefault: 10 }, out.belanja);
     out.jumlahPM = parseNum(out.jumlahPM) || 0;
     out.targetHarga = parseNum(out.targetHarga) || 0;
     out.akgCollapsed = !!out.akgCollapsed;
@@ -156,61 +165,28 @@
   }
 
   function sanitizeState(s) {
-    if (!KATEGORI_PM[s.kategori]) { s.kategori = 'tk_paud'; s.detail = 'anak_4_6'; s.kondisi = null; }
-    if (!AKG_GROUPS[s.detail]) s.detail = KATEGORI_PM[s.kategori].pilih[0];
-    const c = KATEGORI_PM[s.kategori];
-    if (c.kondisi) {
-      if (!AKG_TAMBAHAN[c.kondisi] || !AKG_TAMBAHAN[c.kondisi][s.kondisi])
-        s.kondisi = Object.keys(AKG_TAMBAHAN[c.kondisi])[0];
-    } else s.kondisi = null;
+    if (!KATEGORI_PM[s.kategori]) s.kategori = 'tk_paud';
     return s;
   }
 
   function loadState() {
     try {
       let raw = localStorage.getItem(LS_KEY);
-      let fromV1 = false;
-      if (!raw) { raw = localStorage.getItem(LS_KEY_V1); fromV1 = !!raw; }
+      let legacy = null;
+      if (!raw) { raw = localStorage.getItem(LS_KEY_V2); legacy = 'v2'; }
+      if (!raw) { raw = localStorage.getItem(LS_KEY_V1); legacy = 'v1'; }
       if (!raw) return false;
       let obj = JSON.parse(raw);
       // dukung format berkas ekspor {app, state} maupun state langsung
       if (obj && obj.app === 'dietichen' && obj.state) obj = obj.state;
       state = normalizeState(obj);
-      return fromV1 ? 'v1' : 'v2';
+      return legacy || 'v3';
     } catch (e) { return false; }
   }
 
   /* ============ 5. Target AKG ============ */
-  function targetGroup() { return AKG_GROUPS[state.detail] || AKG_GROUPS.anak_4_6; }
-  function getTarget() {
-    const g = targetGroup();
-    const t = {};
-    AKG_FIELDS.forEach((f, i) => t[f] = g.v[i]);
-    if (state.kondisi) {
-      const tam = (AKG_TAMBAHAN[state.kategori] || {})[state.kondisi];
-      if (tam) for (const k in tam.d) t[k] = (t[k] || 0) + tam.d[k];
-    }
-    return t;
-  }
-  function getTargetParts() {
-    const g = targetGroup();
-    const base = {}; AKG_FIELDS.forEach((f, i) => base[f] = g.v[i]);
-    const tam = state.kondisi ? (AKG_TAMBAHAN[state.kategori] || {})[state.kondisi] : null;
-    return { base, tam };
-  }
-  function pmLabel() {
-    const kat = KATEGORI_PM[state.kategori];
-    let s = kat.label + ' — ' + targetGroup().label;
-    if (state.kondisi && tamLabel()) s += ' (' + tamLabel() + ')';
-    return s;
-  }
-  function tamLabel() {
-    if (!state.kondisi) return '';
-    const tam = (AKG_TAMBAHAN[state.kategori] || {})[state.kondisi];
-    return tam ? tam.label : '';
-  }
-
-  /* Rata-rata AKG seluruh kelompok pada kategori terpilih */
+  /* Pembanding menu = RATA-RATA AKG seluruh kelompok usia pada kategori
+     terpilih × 35% (porsi makan siang). Rentang usia hanya referensi. */
   function categoryAverage() {
     const c = KATEGORI_PM[state.kategori];
     const conds = c.kondisi ? Object.keys(AKG_TAMBAHAN[c.kondisi]) : [null];
@@ -227,6 +203,16 @@
     const avg = {};
     AKG_FIELDS.forEach(f => avg[f] = targets.reduce((s, t) => s + t[f], 0) / targets.length);
     return avg;
+  }
+  /* target pembanding makan siang = rata-rata × 35% */
+  function targetSiang() {
+    const avg = categoryAverage();
+    const t = {};
+    AKG_FIELDS.forEach(f => t[f] = avg[f] * PORSI_SIANG);
+    return t;
+  }
+  function pmLabel() {
+    return KATEGORI_PM[state.kategori].label;
   }
 
   /* ============ 6. Navigasi view ============ */
@@ -256,71 +242,49 @@
     }).join('');
     $$('.kat-card', grid).forEach(el => el.addEventListener('click', () => {
       state.kategori = el.dataset.kat;
-      const c = KATEGORI_PM[state.kategori];
-      state.detail = c.pilih[0];
-      state.kondisi = c.kondisi ? Object.keys(AKG_TAMBAHAN[c.kondisi])[0] : null;
       renderPM(); recalcAll(); saveState();
-    }));
-  }
-
-  function renderDetailBar() {
-    const bar = $('#detailBar');
-    const c = KATEGORI_PM[state.kategori];
-    let html = '<span class="lbl">Rincian:</span>';
-    const pilih = c.pilih.map(g => '<button type="button" class="chip' + (state.detail === g ? ' active' : '') +
-      '" data-grp="' + g + '">' + esc(AKG_GROUPS[g].label) + '</button>').join('');
-    html += '<span class="chips">' + pilih + '</span>';
-    if (c.kondisi) {
-      const klabel = c.kondisi === 'hamil' ? 'Kehamilan:' : 'Menyusui:';
-      const items = Object.keys(AKG_TAMBAHAN[c.kondisi]).map(k => {
-        const isActive = state.kondisi === k;
-        return '<button type="button" class="chip' + (isActive ? ' active' : '') + '" data-kond="' + k + '">' +
-          esc(AKG_TAMBAHAN[c.kondisi][k].label) + '</button>';
-      }).join('');
-      html += '<span class="lbl">' + klabel + '</span><span class="chips">' + items + '</span>';
-    }
-    html += '<span class="detail-note">Target = AKG dasar' + (c.kondisi ? ' + tambahan ' + (c.kondisi === 'hamil' ? 'kehamilan' : 'menyusui') : '') + ' (Permenkes 28/2019).</span>';
-    bar.innerHTML = html;
-    $$('[data-grp]', bar).forEach(el => el.addEventListener('click', () => {
-      state.detail = el.dataset.grp; renderPM(); recalcAll(); saveState();
-    }));
-    $$('[data-kond]', bar).forEach(el => el.addEventListener('click', () => {
-      state.kondisi = el.dataset.kond; renderPM(); recalcAll(); saveState();
     }));
   }
 
   function renderAkgPanel() {
     const el = $('#akgPanel');
-    const { base, tam } = getTargetParts();
-    const g = targetGroup();
     const avg = categoryAverage();
-    // rata-rata kecukupan kategori (chips)
+    const tgt = targetSiang();
+    // chip ringkasan rata-rata & target makan siang
     const avgItems = [['energi', 'Energi', 'kkal'], ['protein', 'Protein', 'g'], ['lemak', 'Lemak', 'g'],
       ['kh', 'Karbohidrat', 'g'], ['serat', 'Serat', 'g']].map(a =>
         '<span class="avg-item">' + a[1] + ' <b>' + fmtNum(avg[a[0]], 0) + '</b> ' + a[2] + '</span>').join('');
-    // dua tabel berdampingan
-    const fields = AKG_FIELDS.filter(f => f !== 'bb' && f !== 'tb');
-    const mid = Math.ceil(fields.length / 2);
-    const half = (arr) => {
-      let rows = '';
-      arr.forEach(f => {
-        const L = AKG_LABELS[f];
-        const t = base[f] + (tam && tam.d[f] ? tam.d[f] : 0);
-        const tamStr = tam && tam.d[f] ? ' +' + tam.d[f] : '';
-        rows += '<tr><td>' + L[0] + ' (' + L[1] + ')</td><td><b>' + fmtNum(t, 2) + '</b>' +
-          (tamStr ? '<span class="akg-tam">' + tamStr + '</span>' : '') + '</td></tr>';
+    const tgtItems = [['energi', 'Energi', 'kkal'], ['protein', 'Protein', 'g'], ['lemak', 'Lemak', 'g'],
+      ['kh', 'Karbohidrat', 'g'], ['serat', 'Serat', 'g']].map(a =>
+        '<span class="avg2-item">' + a[1] + ' <b>' + fmtNum(tgt[a[0]], 0) + '</b> ' + a[2] + '</span>').join('');
+    // tabel referensi per kelompok usia (2 kolom berdampingan)
+    const c = KATEGORI_PM[state.kategori];
+    const conds = c.kondisi ? Object.keys(AKG_TAMBAHAN[c.kondisi]) : [null];
+    const refRows = [];
+    c.pilih.forEach(g => {
+      const base = AKG_GROUPS[g].v;
+      conds.forEach(k => {
+        const tam = k ? AKG_TAMBAHAN[c.kondisi][k].d : null;
+        const label = AKG_GROUPS[g].label + (k ? ' (' + AKG_TAMBAHAN[c.kondisi][k].label + ')' : '');
+        const en = base[AKG_FIELDS.indexOf('energi')] + (tam && tam.energi ? tam.energi : 0);
+        const pr = base[AKG_FIELDS.indexOf('protein')] + (tam && tam.protein ? tam.protein : 0);
+        const lm = base[AKG_FIELDS.indexOf('lemak')] + (tam && tam.lemak ? tam.lemak : 0);
+        const kh = base[AKG_FIELDS.indexOf('kh')] + (tam && tam.kh ? tam.kh : 0);
+        refRows.push('<tr><td>' + esc(label) + '</td><td class="cell-num">' + fmtNum(en, 0) + '</td>' +
+          '<td class="cell-num">' + fmtNum(pr, 0) + '</td><td class="cell-num">' + fmtNum(lm, 0) + '</td>' +
+          '<td class="cell-num">' + fmtNum(kh, 0) + '</td></tr>');
       });
-      return '<table class="akg-table"><tbody>' + rows + '</tbody></table>';
-    };
+    });
+    const refTable = '<table class="akg-table"><thead><tr>' +
+      '<th>Kelompok Usia (referensi)</th><th>Energi (kkal)</th><th>Protein (g)</th><th>Lemak (g)</th><th>KH (g)</th></tr></thead>' +
+      '<tbody>' + refRows.join('') + '</tbody></table>';
     el.innerHTML =
-      '<div class="akg-head"><h3>Target AKG 2019 per hari — ' + esc(g.label) +
-      (tam ? ' (' + esc(tam.label) + ')' : '') + '</h3>' +
-      '<button type="button" class="akg-min" id="btnAkgMin">' + (state.akgCollapsed ? '▸ Tampilkan' : '▾ Minimize') + '</button></div>' +
-      '<div class="akg-meta">Berat badan acuan: <b>' + g.v[0] + ' kg</b> • Tinggi badan acuan: <b>' + g.v[1] + ' cm</b>' +
-      (tam ? ' • Angka mengikuti tambahan ' + esc(tam.label) : '') + '</div>' +
+      '<div class="akg-head"><h3>Target AKG 2019 — Kategori ' + esc(c.label) + '</h3>' +
+      '<button type="button" class="akg-min" id="btnAkgMin">' + (state.akgCollapsed ? '&#9656; Tampilkan' : '&#9662; Minimize') + '</button></div>' +
       '<div class="akg-body' + (state.akgCollapsed ? ' collapsed' : '') + '" id="akgBody">' +
-      '<div class="akg-avg"><span class="avg-lbl">&#10022; Rata-rata Kecukupan Gizi — ' + esc(KATEGORI_PM[state.kategori].label) + ':</span>' + avgItems + '</div>' +
-      '<div class="akg-cols">' + half(fields.slice(0, mid)) + half(fields.slice(mid)) + '</div>' +
+      '<div class="akg-avg"><span class="avg-lbl">&#10022; Rata-rata AKG/hari — ' + esc(c.label) + ':</span>' + avgItems + '</div>' +
+      '<div class="akg-avg2"><span class="avg2-lbl">&#127869;&#65039; Target 1 Porsi Makan Siang (35% rata-rata AKG) — dipakai sebagai pembanding menu:</span>' + tgtItems + '</div>' +
+      '<div class="akg-cols"><div class="akg-ref">' + refTable + '</div></div>' +
       '</div>';
     $('#btnAkgMin').addEventListener('click', () => {
       state.akgCollapsed = !state.akgCollapsed;
@@ -331,7 +295,6 @@
 
   function renderPM() {
     renderKategori();
-    renderDetailBar();
     renderAkgPanel();
   }
 
@@ -397,11 +360,11 @@
     const target = parseNum(state.targetHarga);
     const pct = target > 0 ? (total / target) * 100 : null;
     const selisih = target - total;
-    // belanja
+    // belanja — buffer per bahan
     const bl = state.belanja;
     const porsi = parseNum(state.jumlahPM);
     const blRows = rows.map(rc => {
-      const kebG = rc.c.bk * porsi * (1 + parseNum(bl.buffer) / 100);
+      const kebG = rc.c.bk * porsi * (1 + bufOf(rc.b) / 100);
       const harga = (kebG / 1000) * parseNum(rc.b.harga);
       return { rc: rc, kebG: kebG, kebKg: kebG / 1000, harga: harga };
     });
@@ -425,6 +388,10 @@
     return groups;
   }
 
+  /* SVG ikon (tong sampah & plus) — inline, tanpa berkas luar */
+  const SVG_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+  const SVG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
+
   /* ============ 9. Render generator ============ */
   function renderRows() {
     const tb = $('#tbBahan');
@@ -446,13 +413,21 @@
     const groups = menuGroups();
     let html = '';
     let no = 0;
-    groups.forEach(gr => {
+    groups.forEach((gr, gi) => {
+      // baris tambah menu sebelum kelompok berikutnya (kecuali kelompok pertama)
+      if (gi > 0) {
+        html += addMenuRowHtml('setelah kelompok "' + (gr.name || 'tanpa nama') + '"');
+      }
       const rowspan = (gr.name && gr.items.length > 1) ? ' rowspan="' + gr.items.length + '"' : '';
       gr.items.forEach((it, k) => {
         no++;
         html += rowHtml(it.b, no, rowspan && k === 0 ? rowspan : '', rowspan && k > 0);
       });
+      // tombol tambah bahan tepat di bawah kelompok menu
+      html += addRowHtml(gr);
     });
+    // tombol tambah menu paling bawah (untuk menambah kelompok baru)
+    html += addMenuRowHtml('paling bawah');
     tb.innerHTML = html;
 
     // tabel food cost + belanja
@@ -461,15 +436,29 @@
     recalcAll();
   }
 
+  function addRowHtml(gr) {
+    const lastMenu = (gr.name || '').trim();
+    return '<tr class="add-row"><td colspan="11">' +
+      '<button type="button" class="btn-add-row" data-act="tambah-bahan" data-menu="' + esc(lastMenu) + '">' +
+      SVG_PLUS + ' Tambah bahan' + (lastMenu ? ' untuk ' + esc(lastMenu) : '') + '</button></td></tr>';
+  }
+
+  function addMenuRowHtml(pos) {
+    return '<tr class="add-menu-row"><td colspan="11" style="text-align:center">' +
+      '<button type="button" class="btn-add-menu" data-act="tambah-menu">' + SVG_PLUS + ' Tambah Menu</button></td></tr>';
+  }
+
   function rowHtml(b, no, menuSpan, skipMenu) {
-    return '<tr data-row="' + b.id + '" class="bahan-row' + (no % 2 === 0 ? ' alt' : '') + '">' +
+    return '<tr data-row="' + b.id + '" class="bahan-row">' +
       '<td class="cell-num">' + no + '</td>' +
       (skipMenu ? '' :
         '<td class="cell-menu"' + menuSpan + '>' +
         '<input class="in-menu" list="dlMenu" autocomplete="off" placeholder="Nama menu… contoh: Nasi" value="' + esc(b.menu || '') + '" data-act="row-menu" data-row="' + b.id + '">' +
         '</td>') +
-      '<td class="cell-nama"><input class="in-bahan" autocomplete="off" placeholder="Ketik nama bahan… contoh: Beras" value="' + esc(b.nama) + '" data-act="bahan-nama" data-row="' + b.id + '">' +
-      '<div class="bahan-meta" data-meta></div></td>' +
+      '<td class="cell-nama"><div class="bahan-nama-wrap">' +
+      '<button type="button" class="btn-del" data-act="hapus-bahan" data-row="' + b.id + '" title="Hapus bahan">' + SVG_TRASH + '</button>' +
+      '<span class="ac-host"><input class="in-bahan" autocomplete="off" placeholder="Ketik nama bahan… contoh: Beras" value="' + esc(b.nama) + '" data-act="bahan-nama" data-row="' + b.id + '">' +
+      '<div class="bahan-meta" data-meta></div></span></div></td>' +
       '<td class="cell-num"><input type="number" min="0" step="any" class="in-num" value="' + (b.bb || 0) + '" data-act="bahan-bb" data-row="' + b.id + '"></td>' +
       '<td class="cell-num" data-calc="bdd">—</td>' +
       '<td class="cell-num" data-calc="bk">—</td>' +
@@ -478,9 +467,8 @@
       '<td class="cell-num" data-calc="lemak">—</td>' +
       '<td class="cell-num" data-calc="kh">—</td>' +
       '<td class="cell-num"><button type="button" class="btn-toggle-detail" data-act="toggle-detail" data-row="' + b.id + '" title="Rincian zat gizi lengkap">&#9662;</button></td>' +
-      '<td><button type="button" class="btn-x" data-act="hapus-bahan" data-row="' + b.id + '" title="Hapus baris">&#10005;</button></td>' +
       '</tr>' +
-      '<tr class="detail-row hidden" data-detail="' + b.id + '"><td colspan="12"><div class="detail-grid" data-detail-grid></div></td></tr>';
+      '<tr class="detail-row hidden" data-detail="' + b.id + '"><td colspan="11"><div class="detail-grid" data-detail-grid></div></td></tr>';
   }
 
   function costRowHtml(b) {
@@ -497,22 +485,19 @@
       '<h4>&#128722; Analisis Kebutuhan Belanja <label style="font-weight:600;font-size:.85rem;display:flex;align-items:center;gap:6px">' +
       '<input type="checkbox" id="blAktif"' + (state.belanja.aktif ? ' checked' : '') + '> aktifkan (opsional)</label></h4>' +
       '<div class="belanja-inputs">' +
-      '<span style="font-size:.8rem;color:var(--ink-soft)">Jumlah porsi mengikuti <b>Jumlah Penerima Manfaat</b> pada panel kanan.</span>' +
-      '<label>Buffer Stock (%): <input type="number" min="0" step="any" class="in-num" style="width:90px" id="blBuffer" value="' + (state.belanja.buffer || 0) + '"></label>' +
+      '<span style="font-size:.8rem;color:var(--ink-soft)">Jumlah porsi mengikuti <b>Jumlah Penerima Manfaat</b> pada panel kanan. Atur <b>buffer stock per bahan</b> pada kolom Buffer (%) di tabel.</span>' +
       '</div>' +
       '<div class="tbl-wrap alt"><table class="tbl-belanja"><thead><tr>' +
-      '<th>Bahan</th><th>Menu</th><th>Kebutuhan (g)</th><th>Kebutuhan (kg)</th><th>Total Harga (Rp)</th>' +
+      '<th>Bahan</th><th>Menu</th><th class="th-buf">Buffer<br>(%)</th><th>Kebutuhan (g)</th><th>Kebutuhan (kg)</th><th>Total Harga (Rp)</th>' +
       '</tr></thead><tbody id="tbBelanja"></tbody>' +
-      '<tfoot><tr><td>Total Belanja</td><td></td><td></td><td></td><td class="cell-num" data-calc="bl-total">Rp 0</td></tr></tfoot></table></div>' +
-      '<p class="fc-note">Kebutuhan = Berat Kotor × jumlah porsi × (1 + Buffer Stock %). Harga mengikuti kolom "Harga/kg" pada panel Food Cost.</p>';
+      '<tfoot><tr><td>Total Belanja</td><td></td><td></td><td></td><td></td><td class="cell-num" data-calc="bl-total">Rp 0</td></tr></tfoot></table></div>' +
+      '<p class="fc-note">Kebutuhan = Berat Kotor × jumlah porsi × (1 + Buffer bahan %). Harga mengikuti kolom "Harga/kg" pada panel Food Cost.</p>';
     $('#tbBelanja').innerHTML = state.rows.map(b =>
       '<tr data-bl="' + b.id + '"><td data-bl-nama>—</td><td data-bl-menu>—</td>' +
+      '<td class="cell-num"><input type="number" min="0" step="any" class="in-num buf" value="' + (b.buffer == null ? 10 : b.buffer) + '" data-act="bahan-buffer" data-row="' + b.id + '" title="Buffer stock bahan ini (%)"></td>' +
       '<td class="cell-num" data-bl-g>—</td><td class="cell-num" data-bl-kg>—</td><td class="cell-num" data-bl-harga>—</td></tr>').join('');
     $('#blAktif').addEventListener('change', function () {
       state.belanja.aktif = this.checked; recalcAll(); saveState();
-    });
-    $('#blBuffer').addEventListener('input', function () {
-      state.belanja.buffer = numOrNull(this.value) || 0; recalcAll(); saveState();
     });
   }
 
@@ -625,7 +610,7 @@
     if (!wrap) return;
     const detailsEl = $('#akgCmpMore');
     const wasOpen = detailsEl ? detailsEl.open : false;
-    const t = getTarget();
+    const t = targetSiang(); // pembanding = 35% rata-rata AKG kategori
     const main = NUT_COMPARE.filter(n => MAIN_COMPARE.includes(n.f));
     const mainHtml = main.map(n => {
       const val = calc.tot[n.f];
@@ -645,10 +630,10 @@
       return '<tr><td>' + n.label + ' (' + n.unit + ')</td><td>' + fmtNum(val, n.dec) + '</td>' +
         '<td>' + fmtNum(tg, 1) + '</td><td><b>' + (pct == null ? '—' : fmtNum(pct, 0) + '%') + '</b></td></tr>';
     }).join('');
-    wrap.innerHTML = '<h4>Pemenuhan AKG — ' + esc(pmLabel()) + '</h4>' +
+    wrap.innerHTML = '<h4>Pemenuhan Gizi Makan Siang — 35% Rata-rata AKG ' + esc(pmLabel()) + '</h4>' +
       '<div class="cmp-main">' + mainHtml + '</div>' +
       '<details class="cmp-more" id="akgCmpMore"' + (wasOpen ? ' open' : '') + '><summary>Lihat semua zat gizi (17 zat)</summary>' +
-      '<table class="tbl-cmp"><thead><tr><th>Zat Gizi</th><th>Nilai Tercapai</th><th>Target AKG</th><th>% Pemenuhan</th></tr></thead>' +
+      '<table class="tbl-cmp"><thead><tr><th>Zat Gizi</th><th>Nilai Tercapai</th><th>Target 35% Rata-rata AKG</th><th>% Pemenuhan</th></tr></thead>' +
       '<tbody>' + allRows + '</tbody></table></details>';
   }
 
@@ -661,8 +646,12 @@
       const n = (b.menu || '').trim();
       if (n && names.indexOf(n) < 0) names.push(n);
     });
+    const nama = (state.pengawas && state.pengawas.nama || '').trim();
+    const jabatan = (state.pengawas && state.pengawas.jabatan || '').trim();
     return {
       pm: pmLabel(),
+      pengawas: nama,
+      pengawasLengkap: jabatan ? (nama ? nama + ' — ' + jabatan : jabatan) : nama,
       jumlah: parseNum(state.jumlahPM) || 0,
       menus: names.join(', '),
       tot: calc.tot,
@@ -686,6 +675,7 @@
       '<div><span class="et-title">Dietichen — Etiket Menu MBG</span>' +
       '<span class="et-sub">PROGRAM MAKAN BERGIZI GRATIS</span></div></div>' +
       '<div class="etiket-body">' +
+      (d.pengawasLengkap ? '<div class="etiket-row"><span class="e-lbl">Pengawas Gizi</span><span class="e-val">' + esc(d.pengawasLengkap) + '</span></div>' : '') +
       '<div class="etiket-row"><span class="e-lbl">Penerima Manfaat</span><span class="e-val">' + esc(d.pm) + '</span></div>' +
       '<div class="etiket-row"><span class="e-lbl">Jumlah Penerima Manfaat</span><span class="e-val">' + (d.jumlah > 0 ? fmtNum(d.jumlah, 0) + ' porsi' : '—') + '</span></div>' +
       '<div class="etiket-row"><span class="e-lbl">Daftar Menu</span><span class="e-val">' + esc(d.menus || '(belum ada nama menu)') + '</span></div>' +
@@ -698,7 +688,7 @@
       '<div class="etiket-harga"><span>Harga per Porsi</span><b>' + fmtRp(d.harga) + '</b></div>' +
       '</div>' +
       '<div class="etiket-foot"><span>Tanggal Cetak: <b>' + esc(d.tanggal) + '</b></span>' +
-      '<span>Dietichen — by <b>Febriani Purwaningsih, S.Gz, Dietisien</b></span></div>' +
+      '<span class="et-credit">Dietichen — by Febriani Purwaningsih, S.Gz, Dietisien</span></div>' +
       '</div>';
   }
 
@@ -706,23 +696,54 @@
   function drawEtiketImage(scale, cb) {
     const calc = allCalc();
     const d = etiketData(calc);
-    const W = 760, H = 400;
+    const W = 760;
+    const TEAL = '#17797a', TEAL_DEEP = '#0c4647', INK = '#1f2d2d', SOFT = '#54676a',
+      ORANGE = '#e8912d', AMBER_LINE = '#f3d9ab', TEAL_LINE = '#bfe0de';
+    const F = (w, s) => (w ? w + ' ' : '') + (s || 15) + 'px "Segoe UI", Arial, sans-serif';
+
+    /* Layout dihitung dulu agar tinggi kartu PAS dengan isi — tidak ada
+       ruang kosong atau pemotongan (perbaikan cutting etiket). */
+    const hasPengawas = !!d.pengawasLengkap;
+    const probe = document.createElement('canvas').getContext('2d');
+    probe.font = F('700', 14.5);
+    const wrapProbe = (text, maxW, maxLines) => {
+      const words = String(text).split(' ');
+      const lines = []; let cur = '';
+      words.forEach(wd => {
+        const test = cur ? cur + ' ' + wd : wd;
+        if (probe.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = wd;
+          if (lines.length === maxLines) return;
+        } else cur = test;
+      });
+      if (cur && lines.length < maxLines) lines.push(cur);
+      return lines;
+    };
+    const menuLines = wrapProbe(d.menus || '(belum ada nama menu)', W - 230, 2);
+
+    const PAD_TOP = 94;                        // baris info pertama mulai di bawah header (64) + jarak
+    let y = PAD_TOP;
+    if (hasPengawas) y += 23;
+    y += 23 + 23;                              // penerima manfaat + jumlah
+    const yMenu = y;                           // baris "Daftar Menu"
+    const menuEnd = yMenu + (menuLines.length - 1) * 19;
+    const gy = menuEnd + 30, gh = 66, gap = 10; // kotak gizi
+    const hy = gy + gh + 14, hh = 46;           // pita harga
+    const fh = 36;                              // pita bawah
+    const H = hy + hh + 14 + fh + 4;
+
     const canvas = document.createElement('canvas');
     canvas.width = W * scale; canvas.height = H * scale;
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
 
-    const TEAL = '#17797a', TEAL_DEEP = '#0c4647', INK = '#1f2d2d', SOFT = '#54676a',
-      ORANGE = '#e8912d', AMBER_LINE = '#f3d9ab', TEAL_LINE = '#bfe0de';
-    const F = (w, s) => (w ? w + ' ' : '') + (s || 15) + 'px "Segoe UI", Arial, sans-serif';
-
-    function rr(x, y, w, h, r) {
+    function rr(x, yy, w, h, r) {
       ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
+      ctx.moveTo(x + r, yy);
+      ctx.arcTo(x + w, yy, x + w, yy + h, r);
+      ctx.arcTo(x + w, yy + h, x, yy + h, r);
+      ctx.arcTo(x, yy + h, x, yy, r);
+      ctx.arcTo(x, yy, x + w, yy, r);
       ctx.closePath();
     }
     function grad(x0, y0, x1, y1, c0, c1) {
@@ -751,42 +772,48 @@
 
     // kartu
     ctx.fillStyle = '#ffffff';
-    rr(1, 1, W - 2, H - 2, 16); ctx.fill();
+    rr(1.5, 1.5, W - 3, H - 3, 16); ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = TEAL;
     rr(1.5, 1.5, W - 3, H - 3, 16); ctx.stroke();
 
     // header
     ctx.fillStyle = grad(0, 0, W, 0, '#fffdf7', '#fff6e3');
-    ctx.fillRect(2, 2, W - 4, 64);
+    ctx.fillRect(3, 3, W - 6, 64);
     ctx.strokeStyle = TEAL; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(2, 66); ctx.lineTo(W - 2, 66); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3, 67); ctx.lineTo(W - 3, 67); ctx.stroke();
 
     const img = new Image();
     img.onload = function () {
-      ctx.drawImage(img, 20, 9, 46, 46);
+      ctx.drawImage(img, 22, 10, 46, 46);
       ctx.fillStyle = TEAL_DEEP; ctx.font = F('700', 19); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillText('Dietichen — Etiket Menu MBG', 80, 32);
+      ctx.fillText('Dietichen — Etiket Menu MBG', 82, 32);
       ctx.fillStyle = ORANGE; ctx.font = F('700', 9.5);
-      ctx.fillText('P R O G R A M   M A K A N   B E R G I Z I   G R A T I S', 80, 50);
+      ctx.fillText('P R O G R A M   M A K A N   B E R G I Z I   G R A T I S', 82, 50);
 
       // baris info
-      const row = (y, lbl, val, valBold) => {
+      let yy = PAD_TOP;
+      const row = (yv, lbl, val, valBold) => {
         ctx.fillStyle = SOFT; ctx.font = F('600', 13.5); ctx.textAlign = 'left';
-        ctx.fillText(lbl, 22, y, 165);
+        ctx.fillText(lbl, 24, yv, 170);
         ctx.fillStyle = INK; ctx.font = F(valBold ? '700' : '', 14.5);
-        ctx.fillText(val, 205, y, W - 227);
+        ctx.fillText(val, 206, yv, W - 230);
       };
-      row(94, 'Penerima Manfaat', d.pm, true);
-      row(116, 'Jumlah Penerima Manfaat', d.jumlah > 0 ? fmtNum(d.jumlah, 0) + ' porsi' : '—', true);
+      if (hasPengawas) {
+        row(yy, 'Pengawas Gizi', d.pengawasLengkap, true);
+        yy += 23;
+      }
+      row(yy, 'Penerima Manfaat', d.pm, true);
+      yy += 23;
+      row(yy, 'Jumlah Penerima Manfaat', d.jumlah > 0 ? fmtNum(d.jumlah, 0) + ' porsi' : '—', true);
+      yy += 23;
       ctx.font = F('600', 13.5); ctx.fillStyle = SOFT;
-      ctx.fillText('Daftar Menu', 22, 138, 165);
+      ctx.fillText('Daftar Menu', 24, yMenu, 170);
       ctx.fillStyle = INK; ctx.font = F('700', 14.5);
-      const lines = wrap(d.menus || '(belum ada nama menu)', W - 227, 2);
-      lines.forEach((ln, i) => ctx.fillText(ln, 205, 138 + i * 19));
+      const lines = wrap(d.menus || '(belum ada nama menu)', W - 230, 2);
+      lines.forEach((ln, i) => ctx.fillText(ln, 206, yMenu + i * 19));
 
       // kotak gizi
-      const gy = 168, gh = 66, gap = 10;
-      const gw = (W - 44 - 3 * gap) / 4;
+      const gw = (W - 48 - 3 * gap) / 4;
       const boxes = [
         [fmtNum(d.tot.energi, 0), 'Energi (kkal)'],
         [fmtNum(d.tot.protein, 1), 'Protein (g)'],
@@ -794,7 +821,7 @@
         [fmtNum(d.tot.kh, 1), 'Karbohidrat (g)']
       ];
       boxes.forEach((bx, i) => {
-        const x = 22 + i * (gw + gap);
+        const x = 24 + i * (gw + gap);
         ctx.fillStyle = grad(x, gy, x + gw, gy + gh, '#eef8f5', '#e2f2ec');
         rr(x, gy, gw, gh, 10); ctx.fill();
         ctx.lineWidth = 1.2; ctx.strokeStyle = TEAL_LINE; rr(x, gy, gw, gh, 10); ctx.stroke();
@@ -806,30 +833,27 @@
       });
 
       // pita harga
-      const hy = 250, hh = 44;
       ctx.fillStyle = grad(0, hy, W, hy + hh, '#fff6e8', '#fdf0da');
-      rr(22, hy, W - 44, hh, 10); ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = AMBER_LINE; rr(22, hy, W - 44, hh, 10); ctx.stroke();
+      rr(24, hy, W - 48, hh, 10); ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = AMBER_LINE; rr(24, hy, W - 48, hh, 10); ctx.stroke();
       ctx.fillStyle = '#7c4f00'; ctx.font = F('700', 14.5); ctx.textAlign = 'left';
-      ctx.fillText('Harga per Porsi', 38, hy + 28);
+      ctx.fillText('Harga per Porsi', 40, hy + 29);
       ctx.fillStyle = ORANGE; ctx.font = F('800', 20); ctx.textAlign = 'right';
-      ctx.fillText(fmtRp(d.harga), W - 38, hy + 29);
+      ctx.fillText(fmtRp(d.harga), W - 40, hy + 30);
 
-      // catatan kecil
-      ctx.fillStyle = SOFT; ctx.font = F('', 10.5); ctx.textAlign = 'left';
-      ctx.fillText('Angka gizi dihitung dari TKPI 2019 berdasarkan gramasi berat bersih; harga mengacu pada perhitungan food cost.', 22, hy + hh + 22);
-
-      // pita bawah
-      const fy = H - 38;
-      ctx.fillStyle = grad(0, fy, W, fy + 36, '#eef8f5', '#e4f2ee');
-      ctx.fillRect(2, fy + 2, W - 4, 34);
+      // pita bawah (menempel rapi di dasar kartu)
+      const fy = H - fh - 2;
+      ctx.fillStyle = grad(0, fy, W, fy + fh, '#eef8f5', '#e4f2ee');
+      ctx.fillRect(3, fy, W - 6, fh);
       ctx.strokeStyle = TEAL_LINE; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(2, fy + 2); ctx.lineTo(W - 2, fy + 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(3, fy); ctx.lineTo(W - 3, fy); ctx.stroke();
       ctx.fillStyle = SOFT; ctx.font = F('600', 11);
-      ctx.fillText('Tanggal Cetak: ' + d.tanggal, 22, fy + 24);
+      ctx.textAlign = 'left';
+      ctx.fillText('Tanggal Cetak: ' + d.tanggal, 24, fy + 23);
       ctx.textAlign = 'right';
-      ctx.fillStyle = TEAL_DEEP; ctx.font = F('700', 11);
-      ctx.fillText('Dietichen — by Febriani Purwaningsih, S.Gz, Dietisien', W - 22, fy + 24);
+      // lisensi: kecil, tidak tebal, tetap di pojok kanan bawah
+      ctx.fillStyle = SOFT; ctx.font = F('', 9.5);
+      ctx.fillText('Dietichen — by Febriani Purwaningsih, S.Gz, Dietisien', W - 24, fy + 22);
 
       cb(canvas);
     };
@@ -854,6 +878,21 @@
     function close() {
       if (drop) { drop.remove(); drop = null; items = []; active = -1; }
     }
+    function position() {
+      // dropdown diposisikan fixed di bawah input — menembus batas tabel /
+      // overflow container sehingga tidak pernah terpotong. Jika ruang di
+      // bawah tidak cukup (dekat dasar layar), naikkan ke atas input.
+      const r = input.getBoundingClientRect();
+      const h = drop ? drop.offsetHeight : 280;
+      const below = r.bottom + 3;
+      if (below + h > window.innerHeight - 8 && r.top - h - 3 > 8) {
+        drop.style.top = (r.top - h - 3) + 'px';
+      } else {
+        drop.style.top = Math.max(8, below) + 'px';
+        drop.style.maxHeight = Math.max(160, window.innerHeight - below - 8) + 'px';
+      }
+      drop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 360)) + 'px';
+    }
     function open() {
       const q = input.value.trim().toLowerCase();
       const res = searchTkpi(q);
@@ -866,7 +905,8 @@
       ).join('');
       items = res;
       active = 0;
-      input.parentElement.appendChild(drop);
+      document.body.appendChild(drop);
+      position();
       $$('.ac-item', drop).forEach(it => {
         it.addEventListener('mousedown', (e) => { e.preventDefault(); pick(parseInt(it.dataset.i, 10)); });
       });
@@ -897,6 +937,7 @@
       else if (e.key === 'Escape') { close(); }
     });
     input.addEventListener('blur', () => setTimeout(close, 120));
+    window.addEventListener('scroll', () => { if (drop) position(); }, true);
   }
   function searchTkpi(q) {
     if (!q) return TKPI_SEARCH.slice(0, 12).map(x => x.r);
@@ -924,6 +965,28 @@
     if (act === 'hapus-bahan') {
       state.rows = state.rows.filter(r => r.id !== rowId);
       renderRows(); saveState();
+    } else if (act === 'tambah-bahan') {
+      // tambah baris bahan baru tepat di bawah kelompok menu yang sama
+      const menu = btn.dataset.menu || '';
+      let idx = state.rows.length;
+      if (menu) {
+        for (let i = state.rows.length - 1; i >= 0; i--) {
+          if ((state.rows[i].menu || '').trim() === menu) { idx = i + 1; break; }
+        }
+      }
+      state.rows.splice(idx, 0, newRow(menu));
+      renderRows(); saveState();
+      // fokuskan input nama bahan baris baru
+      const nb = $$('.in-bahan').find ? null : null;
+      const tr = state.rows[idx];
+      const input = document.querySelector('[data-act="bahan-nama"][data-row="' + tr.id + '"]');
+      if (input) input.focus();
+    } else if (act === 'tambah-menu') {
+      state.rows.push(newRow(''));
+      renderRows(); saveState();
+      const inputs = $$('.in-menu');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+      inputs[inputs.length - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else if (act === 'toggle-detail') {
       const row = $('[data-detail="' + rowId + '"]');
       const grid = row ? $('[data-detail-grid]', row) : null;
@@ -947,6 +1010,14 @@
       if (el.id === 'inJumlahPM') { state.jumlahPM = numOrNull(el.value) || 0; recalcAll(); saveState(); }
       else if (el.id === 'inTargetHarga') { state.targetHarga = numOrNull(el.value) || 0; recalcAll(); saveState(); }
       else if (el.id === 'bmNilai') { state.bumbu.nilai = numOrNull(el.value) || 0; recalcAll(); saveState(); }
+      else if (el.id === 'inPengawas') {
+        state.pengawas.nama = el.value;
+        renderEtiket(allCalc()); saveState();
+      }
+      else if (el.id === 'inPengawasJabatan') {
+        state.pengawas.jabatan = el.value;
+        renderEtiket(allCalc()); saveState();
+      }
       return;
     }
     const rowId = el.dataset.row;
@@ -965,6 +1036,8 @@
       const r = rowOf(rowId); if (r) { r.bb = numOrNull(el.value) || 0; recalcAll(); saveState(); }
     } else if (act === 'bahan-harga') {
       const r = rowOf(rowId); if (r) { r.harga = numOrNull(el.value) || 0; recalcAll(); saveState(); }
+    } else if (act === 'bahan-buffer') {
+      const r = rowOf(rowId); if (r) { r.buffer = numOrNull(el.value); if (r.buffer == null) r.buffer = 0; recalcAll(); saveState(); }
     }
   });
 
@@ -1018,37 +1091,10 @@
     switchView('workspace');
     saveState();
   });
-  $('#btnTambahMenu').addEventListener('click', () => {
-    state.rows.push(newRow(''));
-    renderRows(); saveState();
-    const inputs = $$('.in-menu');
-    if (inputs.length) inputs[inputs.length - 1].focus();
-    const cards = $('#tblBahan');
-    if (cards) cards.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
-  $('#btnTambahBahan').addEventListener('click', () => {
-    let lastMenu = '';
-    for (let i = state.rows.length - 1; i >= 0; i--) {
-      const n = (state.rows[i].menu || '').trim();
-      if (n) { lastMenu = n; break; }
-    }
-    state.rows.push(newRow(lastMenu));
-    renderRows(); saveState();
-    const inputs = $$('.in-bahan');
-    if (inputs.length) inputs[inputs.length - 1].focus();
-  });
   $('#btnUnduhEtiket').addEventListener('click', unduhEtiketPng);
   $('#btnCetakEtiket').addEventListener('click', () => window.print());
-  $('#btnReset').addEventListener('click', () => {
-    if (!confirm('Hapus SEMUA data (penerima manfaat, menu, bahan, dan harga) dari peramban ini? Tindakan ini tidak dapat dibatalkan.')) return;
-    localStorage.removeItem(LS_KEY);
-    localStorage.removeItem(LS_KEY_V1);
-    state = defaultState();
-    state.rows.push(newRow(''));
-    renderAll(); showToast('Semua data telah dihapus.');
-  });
 
-  /* ---------- Ekspor / Impor JSON ---------- */
+  /* ---------- Unduh berkas ---------- */
   function downloadBlob(blob, filename) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1057,54 +1103,32 @@
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   }
-  $('#btnEksporJson').addEventListener('click', () => {
-    const data = { app: 'dietichen', version: 2, savedAt: new Date().toISOString(), state: state };
-    downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-      'dietichen-data-' + new Date().toISOString().slice(0, 10) + '.json');
-    showToast('Berkas JSON berhasil diekspor.');
-  });
-  $('#fileImpor').addEventListener('change', function () {
-    const f = this.files && this.files[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(reader.result);
-        if (!data || data.app !== 'dietichen' || !data.state) throw new Error('format');
-        state = normalizeState(data.state);
-        renderAll(); saveState();
-        showToast('Data berhasil diimpor.');
-      } catch (err) {
-        showToast('Gagal mengimpor: gunakan berkas JSON Dietichen yang valid.');
-      }
-      $('#fileImpor').value = '';
-    };
-    reader.readAsText(f);
-  });
 
   /* ============ 14. Ekspor Excel ============ */
   function exportExcel() {
     if (!state.rows.some(b => b.nama)) { showToast('Belum ada bahan — isi menu terlebih dahulu.'); return; }
     const X = window.DietichenXLSX, S = X.S, C = X.C;
     const calc = allCalc();
-    const t = getTarget();
     const avg = categoryAverage();
+    const t = targetSiang();
     const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     const groups = menuGroups();
     const num0 = (v) => v == null ? null : +v.toFixed(2);
+    const namaPg = (state.pengawas && state.pengawas.nama || '').trim();
+    const jabatanPg = (state.pengawas && state.pengawas.jabatan || '').trim();
 
     /* --- Sheet 1: Ringkasan --- */
     const r1 = [];
     r1.push([C('Dietichen — Rekap Menu & Kontrol Gizi Program MBG', S.TITLE)]);
     r1.push([C('Worksheet digital pengawas gizi — Dietichen by Febriani Purwaningsih, S.Gz, Dietisien', S.NOTE)]);
+    if (namaPg) r1.push([C('Pengawas Gizi: ' + namaPg + (jabatanPg ? ' — ' + jabatanPg : ''), S.NOTE)]);
     r1.push([C('Penerima Manfaat: ' + pmLabel() + (parseNum(state.jumlahPM) > 0 ? ' • Jumlah: ' + fmtNum(parseNum(state.jumlahPM), 0) + ' porsi' : ''), S.NOTE)]);
-    r1.push([C('Target AKG 2019/hari: Energi ' + fmtNum(t.energi, 0) + ' kkal • Protein ' + fmtNum(t.protein, 0) + ' g • Lemak ' + fmtNum(t.lemak, 0) + ' g • KH ' + fmtNum(t.kh, 0) + ' g (Permenkes No. 28/2019)', S.NOTE)]);
+    r1.push([C('Pembanding: 35% Rata-rata AKG 2019/hari kategori ' + pmLabel() + ' (1 porsi makan siang) — Energi ' + fmtNum(t.energi, 0) + ' kkal • Protein ' + fmtNum(t.protein, 0) + ' g • Lemak ' + fmtNum(t.lemak, 0) + ' g • KH ' + fmtNum(t.kh, 0) + ' g (Permenkes No. 28/2019)', S.NOTE)]);
     r1.push([C('Dicetak: ' + tgl, S.NOTE)]);
     r1.push([]);
     r1.push({ h: 30, c: ['No', 'Menu', 'Jml Bahan', 'Energi (kkal)', 'Protein (g)', 'Lemak (g)', 'KH (g)', 'Serat (g)',
-      '% Energi AKG', '% Protein AKG', 'Biaya Bahan (Rp)'].map(h => C(h, S.HEADER)) });
+      '% Energi Target', '% Protein Target', 'Biaya Bahan (Rp)'].map(h => C(h, S.HEADER)) });
     let gi = 0;
-    const gCosts = [];
     groups.forEach(gr => {
       gi++;
       const gEn = gr.items.reduce((s, it) => { const c = bahanCalc(it.b); return s + (c.gizi ? c.gizi.energi : 0); }, 0);
@@ -1113,7 +1137,6 @@
       const gKh = gr.items.reduce((s, it) => { const c = bahanCalc(it.b); return s + (c.gizi ? c.gizi.kh : 0); }, 0);
       const gSr = gr.items.reduce((s, it) => { const c = bahanCalc(it.b); return s + (c.gizi ? c.gizi.serat : 0); }, 0);
       const gCost = gr.items.reduce((s, it) => { const c = bahanCalc(it.b); return s + (c.bk / 1000) * parseNum(it.b.harga); }, 0);
-      gCosts.push(gCost);
       r1.push([
         C(gi, S.NUM0), C(gr.name || '(tanpa nama menu)'), C(gr.items.length, S.NUM0),
         C(+gEn.toFixed(2), S.NUM2), C(+gPr.toFixed(2), S.NUM2), C(+gLm.toFixed(2), S.NUM2),
@@ -1183,6 +1206,7 @@
     /* --- Sheet 3: Food Cost --- */
     const r3 = [];
     r3.push([C('Food Cost — Dietichen', S.TITLE)]);
+    if (namaPg) r3.push([C('Pengawas Gizi: ' + namaPg + (jabatanPg ? ' — ' + jabatanPg : ''), S.NOTE)]);
     r3.push([C('Penerima Manfaat: ' + pmLabel(), S.NOTE)]);
     r3.push([]);
     r3.push({ h: 28, c: ['Menu', 'Bahan', 'Berat Kotor (g)', 'Harga per kg (Rp)', 'Biaya (Rp)'].map(h => C(h, S.HEADER)) });
@@ -1208,17 +1232,18 @@
     const r4 = [];
     if (state.belanja.aktif && parseNum(state.jumlahPM) > 0) {
       r4.push([C('Analisis Kebutuhan Belanja — Dietichen', S.TITLE)]);
-      r4.push([C('Penerima Manfaat: ' + pmLabel() + ' • Jumlah: ' + fmtNum(parseNum(state.jumlahPM), 0) + ' porsi • Buffer Stock: ' + fmtNum(parseNum(state.belanja.buffer), 1) + '%', S.NOTE)]);
+      if (namaPg) r4.push([C('Pengawas Gizi: ' + namaPg + (jabatanPg ? ' — ' + jabatanPg : ''), S.NOTE)]);
+      r4.push([C('Penerima Manfaat: ' + pmLabel() + ' • Jumlah: ' + fmtNum(parseNum(state.jumlahPM), 0) + ' porsi • Buffer stock diatur per bahan', S.NOTE)]);
       r4.push([]);
-      r4.push({ h: 28, c: ['Menu', 'Bahan', 'Kebutuhan (g)', 'Kebutuhan (kg)', 'Harga/kg (Rp)', 'Total Harga (Rp)'].map(h => C(h, S.HEADER)) });
+      r4.push({ h: 28, c: ['Menu', 'Bahan', 'Buffer (%)', 'Kebutuhan (g)', 'Kebutuhan (kg)', 'Harga/kg (Rp)', 'Total Harga (Rp)'].map(h => C(h, S.HEADER)) });
       state.rows.forEach(b => {
         const r = calc.belanja.rows.find(y => y.rc.b === b);
-        r4.push([C((b.menu || '').trim() || '—'), C(b.nama || '(bahan)'), C(Math.round(r.kebG), S.NUM0),
-          C(+r.kebKg.toFixed(2), S.NUM2), C(Math.round(parseNum(b.harga)), S.RP), C(Math.round(r.harga), S.RP)]);
+        r4.push([C((b.menu || '').trim() || '—'), C(b.nama || '(bahan)'), C(bufOf(b), S.NUM0),
+          C(Math.round(r.kebG), S.NUM0), C(+r.kebKg.toFixed(2), S.NUM2), C(Math.round(parseNum(b.harga)), S.RP), C(Math.round(r.harga), S.RP)]);
       });
-      r4.push([C('TOTAL BELANJA', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C(Math.round(calc.belanja.total), S.TOTAL_RP)]);
+      r4.push([C('TOTAL BELANJA', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C('', S.TOTAL_TEXT), C(Math.round(calc.belanja.total), S.TOTAL_RP)]);
       r4.push([]);
-      r4.push([C('Kebutuhan = Berat Kotor × jumlah porsi × (1 + Buffer Stock %).', S.NOTE)]);
+      r4.push([C('Kebutuhan = Berat Kotor × jumlah porsi × (1 + Buffer bahan %).', S.NOTE)]);
     }
 
     /* --- Sheet 5: Etiket --- */
@@ -1227,6 +1252,7 @@
     r5.push([C('Etiket Makanan — Dietichen', S.TITLE)]);
     r5.push([]);
     r5.push({ h: 26, c: ['Keterangan', 'Nilai'].map(h => C(h, S.HEADER)) });
+    if (d.pengawasLengkap) r5.push([C('Pengawas Gizi'), C(d.pengawasLengkap)]);
     r5.push([C('Penerima Manfaat'), C(d.pm)]);
     r5.push([C('Jumlah Penerima Manfaat'), C(d.jumlah > 0 ? fmtNum(d.jumlah, 0) + ' porsi' : '—')]);
     r5.push([C('Daftar Menu'), C(d.menus || '(belum ada nama menu)')]);
@@ -1237,30 +1263,43 @@
     r5.push([C('Harga per Porsi'), C(Math.round(d.harga), S.RP)]);
     r5.push([C('Tanggal Cetak'), C(d.tanggal)]);
 
-    /* --- Sheet 6: Target AKG --- */
-    const { base, tam } = getTargetParts();
+    /* --- Sheet 6: Target AKG (referensi per kelompok usia) --- */
+    const cKat = KATEGORI_PM[state.kategori];
+    const conds = cKat.kondisi ? Object.keys(AKG_TAMBAHAN[cKat.kondisi]) : [null];
     const r6 = [];
-    r6.push([C('Target AKG 2019 — ' + pmLabel(), S.TITLE)]);
-    r6.push([C('Sumber: Permenkes RI No. 28 Tahun 2019 (per orang per hari)', S.NOTE)]);
+    r6.push([C('Target AKG 2019 — Kategori ' + pmLabel(), S.TITLE)]);
+    r6.push([C('Pembanding menu = 35% rata-rata AKG kategori (1 porsi makan siang). Sumber: Permenkes RI No. 28 Tahun 2019 (per orang per hari)', S.NOTE)]);
     r6.push([]);
-    r6.push({ h: 26, c: ['Zat Gizi', 'Satuan', 'AKG Dasar', 'Tambahan', 'Total', 'Rata-rata Kategori'].map(h => C(h, S.HEADER)) });
+    r6.push({ h: 26, c: ['Zat Gizi', 'Satuan', 'Rata-rata Kategori/hari', 'Target Makan Siang (35%)'].map(h => C(h, S.HEADER)) });
     AKG_FIELDS.forEach(f => {
       if (f === 'bb' || f === 'tb') return;
       const L = AKG_LABELS[f];
-      const add = tam && tam.d[f] ? tam.d[f] : 0;
-      r6.push([C(L[0]), C(L[1], S.TEXT), C(base[f], S.NUM2), C(add || null, S.NUM2),
-        C(base[f] + add, S.NUM2), C(+avg[f].toFixed(2), S.NUM2)]);
+      r6.push([C(L[0]), C(L[1], S.TEXT), C(+avg[f].toFixed(2), S.NUM2), C(+(avg[f] * PORSI_SIANG).toFixed(2), S.NUM2)]);
     });
-    r6.push([C('Berat Badan Acuan', S.TEXT), C('kg', S.TEXT), C(base.bb, S.NUM2), C(null), C(base.bb, S.NUM2), C(null)]);
-    r6.push([C('Tinggi Badan Acuan', S.TEXT), C('cm', S.TEXT), C(base.tb, S.NUM2), C(null), C(base.tb, S.NUM2), C(null)]);
+    r6.push([]);
+    r6.push([C('REFERENSI: Angka AKG per kelompok usia pada kategori ' + pmLabel(), S.SECTION)]);
+    r6.push({ h: 26, c: ['Kelompok Usia (referensi)', 'Energi (kkal)', 'Protein (g)', 'Lemak (g)', 'KH (g)'].map(h => C(h, S.HEADER)) });
+    cKat.pilih.forEach(g => {
+      const base = AKG_GROUPS[g].v;
+      conds.forEach(k => {
+        const tam = k ? AKG_TAMBAHAN[cKat.kondisi][k].d : null;
+        const label = AKG_GROUPS[g].label + (k ? ' (' + AKG_TAMBAHAN[cKat.kondisi][k].label + ')' : '');
+        const idx = (f) => AKG_FIELDS.indexOf(f);
+        const en = base[idx('energi')] + (tam && tam.energi ? tam.energi : 0);
+        const pr = base[idx('protein')] + (tam && tam.protein ? tam.protein : 0);
+        const lm = base[idx('lemak')] + (tam && tam.lemak ? tam.lemak : 0);
+        const kh = base[idx('kh')] + (tam && tam.kh ? tam.kh : 0);
+        r6.push([C(label), C(en, S.NUM0), C(pr, S.NUM0), C(lm, S.NUM0), C(kh, S.NUM0)]);
+      });
+    });
 
     const sheets = [
-      { name: 'Ringkasan', rows: r1, widths: [5, 26, 9, 12, 11, 10, 10, 9, 12, 12, 14], landscape: true, printRows: '7:7' },
+      { name: 'Ringkasan', rows: r1, widths: [5, 26, 9, 12, 11, 10, 10, 9, 13, 13, 14], landscape: true, printRows: '7:7' },
       { name: 'Rincian Bahan', rows: r2, freezeRow: 1, widths: [24, 10, 28, 12, 12, 8, 12, 8, 10, 10, 9, 8, 8, 8, 10, 10, 9, 11, 10, 10, 8, 10, 11, 12, 10, 11, 9, 8, 12, 12], landscape: true, printRows: '1:1' },
       { name: 'Food Cost', rows: r3, widths: [24, 28, 14, 15, 14], landscape: true, printRows: '4:4' },
-      { name: 'Analisis Belanja', rows: r4, widths: [24, 28, 14, 15, 13, 15], landscape: true, printRows: '4:4' },
+      { name: 'Analisis Belanja', rows: r4, widths: [24, 28, 11, 14, 15, 13, 15], landscape: true, printRows: '4:4' },
       { name: 'Etiket', rows: r5, widths: [26, 46] },
-      { name: 'Target AKG', rows: r6, widths: [24, 9, 12, 11, 12, 15], printRows: '4:4' }
+      { name: 'Target AKG', rows: r6, widths: [30, 9, 20, 22], printRows: '4:4' }
     ].filter(s => s.rows.length);
 
     const blob = X.buildWorkbook(sheets);
@@ -1276,7 +1315,7 @@
   }
   function init() {
     const loaded = loadState();
-    if (loaded === 'v1') { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+    if (loaded && loaded !== 'v3') { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
     if (!state.rows.length) state.rows.push(newRow(''));
     renderAll();
     // nilai input umum
@@ -1287,6 +1326,8 @@
     $('#bmMode').disabled = !state.bumbu.aktif;
     $('#bmNilai').value = state.bumbu.nilai || 0;
     $('#bmNilai').disabled = !state.bumbu.aktif;
+    $('#inPengawas').value = state.pengawas.nama || '';
+    $('#inPengawasJabatan').value = state.pengawas.jabatan || '';
     if (loaded) showToast('Data tersimpan dimuat dari peramban ini.');
   }
   init();

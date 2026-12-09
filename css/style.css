@@ -141,13 +141,18 @@ main{max-width:1280px;margin:0 auto;padding:22px 20px 40px;position:relative}
 .akg-avg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:linear-gradient(100deg,#fff8e8,#fdf3da);border-bottom:1px solid var(--amber-line);padding:9px 14px;font-size:.83rem}
 .akg-avg .avg-lbl{font-weight:800;color:#9a6200}
 .akg-avg .avg-item b{color:#7c4f00;font-variant-numeric:tabular-nums}
+.akg-avg2{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:linear-gradient(100deg,#eefaf0,#e2f6e8);border-bottom:1px solid #cde8d4;padding:10px 14px;font-size:.86rem}
+.akg-avg2 .avg2-lbl{font-weight:800;color:var(--teal-deep)}
+.akg-avg2 .avg2-item b{color:#1f6b45;font-variant-numeric:tabular-nums}
 .akg-body{display:grid}
 .akg-body.collapsed{display:none}
 .akg-table{width:100%;border-collapse:collapse;font-size:.85rem}
 .akg-table th,.akg-table td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:right}
 .akg-table th:nth-child(1),.akg-table td:nth-child(1){text-align:left}
 .akg-table tbody tr:nth-child(even){background:#fafdfc}
-.akg-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;padding:6px 0}
+.akg-cols{display:grid;grid-template-columns:1fr;gap:0 26px;padding:6px 0}
+.akg-ref{padding:4px 14px 10px}
+.akg-ref .akg-table{font-size:.83rem}
 
 /* ---------- Generator: tabel terpadu ---------- */
 .menu-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0}
@@ -159,14 +164,34 @@ main{max-width:1280px;margin:0 auto;padding:22px 20px 40px;position:relative}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff}
 .tbl-hint-mobile{display:none;font-size:11px;color:var(--ink-soft);text-align:center;padding:6px 2px 2px;letter-spacing:.2px}
 .tbl-bahan{width:100%;border-collapse:collapse;font-size:.84rem;min-width:860px}
-.tbl-bahan th{background:var(--grad-main);color:#fff;padding:8px 6px;font-weight:700;font-size:.74rem;white-space:nowrap;text-align:center}
+.tbl-bahan th{background:#e2f1e4;color:var(--teal-deep);padding:8px 6px;font-weight:800;font-size:.74rem;white-space:nowrap;text-align:center;border-bottom:2px solid var(--teal-line)}
 .tbl-bahan th.small{font-size:.72rem}
 .tbl-bahan td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl-bahan tbody tr:nth-child(even):not(.detail-row){background:#fafdfc}
 .tbl-bahan tfoot td{background:var(--teal-bg);font-weight:800;border-top:2px solid var(--teal);white-space:nowrap}
 .cell-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cell-nama{position:relative;min-width:210px}
+.cell-nama{min-width:210px}
 .cell-menu{min-width:130px}
+.bahan-nama-wrap{display:flex;align-items:flex-start;gap:6px;min-width:0;position:relative}
+.bahan-nama-wrap .in-bahan{flex:1 1 auto;min-width:0}
+.ac-host{position:relative;flex:1 1 auto;min-width:0}
+/* dropdown pencarian bahan: menembus batas tabel, tidak terpotong */
+.ac-drop{position:fixed;z-index:300;background:var(--white);border:1.5px solid var(--teal-line);border-radius:10px;box-shadow:0 12px 34px rgba(15,90,91,.24);max-height:280px;overflow-y:auto;min-width:340px}
+.ac-item{padding:8px 12px;font-size:.86rem;cursor:pointer;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
+.ac-item:last-child{border-bottom:none}
+.ac-item:hover,.ac-item.active{background:var(--teal-bg)}
+.ac-item .ac-kode{color:var(--ink-soft);font-size:.76rem;white-space:nowrap}
+.ac-empty{padding:9px 12px;color:var(--ink-soft);font-size:.84rem}
+/* baris "tambah bahan" di dalam tabel, tepat di bawah tiap kelompok menu */
+.add-row td{padding:6px 6px;border-bottom:1px solid var(--line);background:#f6faf7}
+.add-row.add-first td{border-bottom:none;background:#fbfdfc}
+.btn-add-row{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1.5px dashed var(--teal-line);color:var(--teal-dark);border-radius:7px;padding:5px 12px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-add-row:hover{border-color:var(--teal);background:var(--teal-bg);border-style:solid}
+.btn-add-row svg{width:12px;height:12px}
+.add-menu-row td{padding:8px 6px;background:#f6faf7}
+.btn-add-menu{display:inline-flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--teal-line);color:var(--teal-dark);border-radius:8px;padding:6px 16px;font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-add-menu:hover{border-color:var(--teal);background:var(--teal-bg);transform:translateY(-1px)}
+.btn-add-menu svg{width:13px;height:13px}
 .in-bahan{width:100%;border:1.5px solid var(--line);border-radius:7px;padding:6px 8px;font-size:.88rem;font-family:inherit}
 .in-bahan:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(23,121,122,.12)}
 .in-menu{width:100%;border:1.5px solid transparent;border-radius:7px;padding:6px 8px;font-size:.88rem;font-family:inherit;font-weight:600;color:var(--teal-deep);background:transparent}
@@ -176,18 +201,17 @@ main{max-width:1280px;margin:0 auto;padding:22px 20px 40px;position:relative}
 .in-num{width:62px;border:1.5px solid var(--line);border-radius:7px;padding:6px 3px;font-size:.84rem;text-align:right;font-family:inherit}
 .in-num:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(23,121,122,.12)}
 .in-num.warn{border-color:var(--orange-dark);background:var(--amber-bg)}
-.ac-drop{position:absolute;top:calc(100% + 2px);left:0;z-index:30;background:var(--white);border:1px solid var(--teal-line);border-radius:8px;box-shadow:0 8px 22px rgba(15,90,91,.18);max-height:260px;overflow-y:auto;min-width:340px}
-.ac-item{padding:7px 11px;font-size:.86rem;cursor:pointer;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
-.ac-item:last-child{border-bottom:none}
-.ac-item:hover,.ac-item.active{background:var(--teal-bg)}
-.ac-item .ac-kode{color:var(--ink-soft);font-size:.76rem;white-space:nowrap}
-.ac-empty{padding:9px 12px;color:var(--ink-soft);font-size:.84rem}
+.in-num.buf{width:56px;padding:5px 2px;font-size:.8rem}
+th.th-buf{font-size:.68rem!important;line-height:1.25}
 .kode-badge{display:inline-block;background:var(--teal-bg);border:1px solid var(--teal-line);color:var(--teal-dark);border-radius:6px;font-size:.7rem;padding:1px 7px;font-weight:700;margin-left:6px;vertical-align:middle}
 .bdd-auto{display:inline-block;background:#eef8f5;border:1px dashed var(--teal-line);color:var(--teal-dark);border-radius:6px;font-size:.76rem;padding:1px 8px;font-weight:700;font-variant-numeric:tabular-nums}
 .bahan-warn{color:var(--orange-dark);font-size:.74rem;margin-top:3px}
 .bdd-note{color:var(--orange-dark);font-size:.7rem;margin-top:3px}
 .btn-x{background:transparent;border:none;color:var(--red);font-size:1.05rem;cursor:pointer;padding:4px 8px;border-radius:6px;line-height:1}
 .btn-x:hover{background:var(--red-bg)}
+.btn-del{background:transparent;border:none;color:var(--red);cursor:pointer;padding:3px 4px;border-radius:6px;line-height:1;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}
+.btn-del svg{width:15px;height:15px;display:block}
+.btn-del:hover{background:var(--red-bg)}
 .btn-toggle-detail{background:transparent;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--teal-dark);font-size:.72rem;padding:3px 7px}
 .btn-toggle-detail:hover{background:var(--teal-bg)}
 .detail-row > td{background:#f3faf9 !important;padding:10px 14px}
@@ -196,6 +220,20 @@ main{max-width:1280px;margin:0 auto;padding:22px 20px 40px;position:relative}
 .dg-src{grid-column:1/-1;font-size:.75rem;color:var(--ink-soft)}
 .row-actions{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
 .row-hint{font-size:.78rem;color:var(--ink-soft)}
+
+/* ---------- Identitas pengawas gizi ---------- */
+.pengawas-bar{display:grid;grid-template-columns:1.2fr 1.2fr;gap:14px 18px;align-items:end;background:linear-gradient(135deg,#f2faf8,#eaf5f1);border:1px solid var(--teal-line);border-radius:var(--radius-sm);padding:16px 18px}
+.pengawas-field{display:flex;flex-direction:column;gap:5px}
+.pengawas-field label{font-size:.85rem;font-weight:700;color:var(--teal-deep)}
+.pengawas-field .lbl-soft{font-weight:400;color:var(--ink-soft)}
+.pengawas-field input{width:100%}
+.pengawas-hint{grid-column:1/-1;font-size:.78rem;color:var(--ink-soft)}
+.pengawas-tag{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--teal-line);border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:700;color:var(--teal-deep);align-self:end;white-space:nowrap}
+.pengawas-tag svg{width:14px;height:14px;flex:0 0 auto}
+
+/* ---------- Bar unduh Excel (bawah analisis belanja) ---------- */
+.excel-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border:1.5px solid var(--teal-line);border-radius:var(--radius-sm);background:linear-gradient(135deg,#fbfefd,#f0f9f6)}
+.excel-lbl{font-size:.85rem;font-weight:800;color:var(--teal-deep)}
 
 /* perbandingan AKG */
 .akg-compare{margin-top:18px;border:1px solid var(--teal-line);border-radius:var(--radius-sm);padding:14px 16px;background:linear-gradient(135deg,#fbfefd,#f4faf8)}
@@ -223,7 +261,7 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
 .fc-target label{font-size:.85rem;font-weight:700;color:var(--teal-deep)}
 .in-rp{width:130px}
 .tbl-cost{width:100%;border-collapse:collapse;font-size:.8rem}
-.tbl-cost th{background:var(--grad-main);color:#fff;padding:7px 6px;font-size:.7rem;font-weight:700;text-align:center}
+.tbl-cost th{background:#e2f1e4;color:var(--teal-deep);padding:7px 6px;font-size:.7rem;font-weight:800;text-align:center;border-bottom:2px solid var(--teal-line)}
 .tbl-cost td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl-cost .c-bahan{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbl-cost .in-num{width:74px}
@@ -272,6 +310,7 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
 .etiket-harga b{font-size:1.15rem;color:var(--orange-dark);font-variant-numeric:tabular-nums}
 .etiket-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:linear-gradient(100deg,#eef8f5,#e4f2ee);border-top:1px solid var(--teal-line);font-size:.76rem;color:var(--ink-soft);flex-wrap:wrap;gap:4px}
 .etiket-foot b{color:var(--teal-deep)}
+.et-credit{font-size:.7rem;font-weight:400;color:var(--ink-soft)}
 .etiket-empty{color:var(--ink-soft);font-size:.9rem}
 
 /* ---------- Toast ---------- */
@@ -289,9 +328,9 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
 .save-status{color:var(--green-dark);font-size:.74rem}
 
 /* ---------- Toolbar berkas (dalam Generator) ---------- */
-.berkas-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding:10px 14px;border:1.5px dashed var(--teal-line);border-radius:var(--radius-sm);background:linear-gradient(135deg,#fbfefd,#f5fbf9)}
-.berkas-lbl{font-size:.82rem;font-weight:800;color:var(--teal-deep)}
-.berkas-bar .save-status{margin-left:auto}
+.save-status{color:var(--green-dark);font-size:.74rem}
+.autosave-note{margin-top:10px;font-size:.76rem;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+.autosave-note .save-status{font-weight:700}
 
 /* ---------- Responsif ---------- */
 @media (max-width:1020px){
@@ -311,6 +350,9 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
   .etiket-gizi{grid-template-columns:repeat(2,1fr)}
   .etiket-row .e-lbl{min-width:120px}
   .tbl-hint-mobile{display:block}
+  .pengawas-bar{grid-template-columns:1fr}
+  .bahan-nama-wrap{gap:4px}
+  .ac-drop{min-width:280px}
 }
 
 /* ---------- Cetak etiket ---------- */
