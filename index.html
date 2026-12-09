@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dietichen — Worksheet Digital Pengawas Gizi Program MBG</title>
+<meta name="description" content="Dietichen: worksheet digital untuk pengawas gizi Program Makan Bergizi Gratis (MBG) — generator & kontrol menu, perhitungan gizi TKPI 2019, target AKG 2019, food cost, analisis belanja, dan etiket makanan.">
+<link rel="icon" type="image/png" href="assets/favicon64.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-logo-chip"><img src="assets/logo192.png" alt="Logo Dietichen" class="brand-logo"></span>
+      <div class="brand-text">
+        <span class="brand-name">Dietichen <em class="ver-chip">v3</em></span>
+        <span class="brand-sub">Worksheet Digital Pengawas Gizi — Program MBG</span>
+      </div>
+    </div>
+    <nav class="topnav" id="topNav">
+      <button type="button" class="nav-btn active" data-view="beranda">Beranda</button>
+      <button type="button" class="nav-btn" data-view="workspace">Workspace</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= BERANDA ================= -->
+  <section id="view-beranda" class="view">
+    <div class="hero">
+      <span class="star s1">&#10022;</span><span class="star s2">&#10038;</span>
+      <span class="star s3">&#10022;</span><span class="star s4">&#10023;</span>
+      <span class="star s5">&#10038;</span><span class="star s6">&#10022;</span>
+      <div class="hero-text">
+        <p class="hello">Halo, Pengawas Gizi!</p>
+        <h1 class="hero-title">Selamat datang di <span class="brand-inline">Dietichen</span> — worksheet digital untuk pengawas gizi Program MBG</h1>
+        <p class="narasi">
+          Susun bahan per menu, hitung gizi &amp; berat kotor otomatis dari data resmi
+          <b>AKG 2019</b> &amp; <b>TKPI 2019</b>, kendalikan food cost per porsi — semuanya terintegrasi
+          dalam satu lembar kerja yang presisi.
+        </p>
+        <div class="hero-cta">
+          <button type="button" id="btnMulai" class="btn btn-primary btn-big">Mulai Kerja!</button>
+        </div>
+      </div>
+      <div class="hero-logo">
+        <img src="assets/logo512.png" alt="Logo Dietichen — panci masak dengan uap dan dedaunan sehat">
+      </div>
+    </div>
+
+    <div class="features">
+        <div class="feature-card">
+        <div class="feature-ico">&#127859;</div>
+        <h3>Generator &amp; Kontrol Menu</h3>
+        <p>Susun seluruh hidangan dalam satu tabel terpadu — pilih bahan dari <b>1.146 data TKPI 2019</b>, dan hitung otomatis %BDD, berat kotor, serta kandungan gizi tiap bahan.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-ico">&#128200;</div>
+        <h3>Pemantauan AKG 2019</h3>
+        <p>Bandingkan capaian gizi menu dengan target AKG penerima manfaat — dari TK/PAUD hingga ibu hamil dan menyusui, lengkap dengan persentase pemenuhannya.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-ico">&#128176;</div>
+        <h3>Kendali Food Cost</h3>
+        <p>Tetapkan target harga per porsi, pantau biaya per bahan hingga komponen bumbu, dan pastikan food cost tetap dalam anggaran.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-ico">&#128203;</div>
+        <h3>Analisis Belanja &amp; Etiket</h3>
+        <p>Hitung kebutuhan belanja dengan buffer stok dalam gram dan kilogram, unduh etiket gizi sebagai gambar, lalu rekap seluruh pekerjaan dalam Excel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORKSPACE ================= -->
+  <section id="view-workspace" class="view hidden">
+
+    <!-- Panel 1: Penerima Manfaat & Target AKG -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>&#127919; Penerima Manfaat &amp; Target AKG 2019</h2>
+        <span class="panel-hint">Pilih kategori penerima manfaat, lalu tentukan kelompok umur / jenis kelamin / kondisi agar target gizi akurat dan transparan.</span>
+      </div>
+      <div class="kategori-grid" id="kategoriGrid"></div>
+      <div class="detail-bar" id="detailBar"></div>
+      <div class="akg-panel" id="akgPanel"></div>
+    </div>
+
+    <!-- Panel 2: Generator & Kontrol Menu -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>&#127869;&#65039; Generator &amp; Kontrol Menu</h2>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-accent" id="btnExcel">&#8681; Unduh Excel (.xlsx)</button>
+          <button type="button" class="btn btn-primary" id="btnTambahMenu">+ Tambah Menu</button>
+        </div>
+      </div>
+      <div id="menuEmpty" class="empty-note hidden">Belum ada bahan. Klik <b>+ Tambah Menu</b> untuk mulai menyusun.</div>
+      <div class="menu-grid">
+        <div class="menu-left">
+          <div class="tbl-wrap"><table class="tbl-bahan" id="tblBahan">
+            <thead><tr>
+              <th class="small">No</th>
+              <th class="small">Menu</th>
+              <th class="small">Nama Bahan <span style="opacity:.75">(TKPI 2019)</span></th>
+              <th class="small">Berat<br>Bersih (g)</th><th class="small">%BDD<br>(TKPI)</th>
+              <th class="small">Berat<br>Kotor (g)</th><th class="small">Energi<br>(kkal)</th>
+              <th class="small">Protein<br>(g)</th><th class="small">Lemak<br>(g)</th><th class="small">KH<br>(g)</th>
+              <th class="small" title="Rincian zat gizi lengkap">&#9432;</th><th></th>
+            </tr></thead>
+            <tbody id="tbBahan"></tbody>
+            <tfoot><tr>
+              <td colspan="3">Jumlah per porsi</td>
+              <td class="cell-num" data-calc="tot-bb">0</td>
+              <td></td>
+              <td class="cell-num" data-calc="tot-bk">0</td>
+              <td class="cell-num" data-calc="tot-energi">0</td><td class="cell-num" data-calc="tot-protein">0</td>
+              <td class="cell-num" data-calc="tot-lemak">0</td><td class="cell-num" data-calc="tot-kh">0</td>
+              <td colspan="2"></td>
+            </tr></tfoot>
+          </table></div>
+          <div class="tbl-hint-mobile">&#9664; Geser tabel untuk melihat seluruh kolom &#9654;</div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-secondary" id="btnTambahBahan">+ Tambah Bahan</button>
+            <span class="row-hint">Bahan dengan menu yang sama otomatis menjadi satu hidangan; seluruh gizi &amp; food cost dihitung menyeluruh.</span>
+          </div>
+          <div class="akg-compare" id="akgCompare"></div>
+          <div class="belanja" id="belanjaWrap"></div>
+          <div class="berkas-bar">
+            <span class="berkas-lbl">&#128190; Berkas &amp; data:</span>
+            <button type="button" class="btn btn-xs btn-secondary" id="btnEksporJson">&#128196; Ekspor JSON</button>
+            <label class="btn btn-xs btn-secondary" for="fileImpor">&#128230; Impor JSON<input type="file" id="fileImpor" accept=".json,application/json" hidden></label>
+            <button type="button" class="btn btn-xs btn-danger" id="btnReset">&#128465; Hapus Data</button>
+            <span class="save-status" id="saveStatus"></span>
+          </div>
+        </div>
+        <div class="menu-right">
+          <h4>&#128101; Penerima Manfaat</h4>
+          <div class="fc-target">
+            <label for="inJumlahPM">Jumlah Penerima Manfaat<br>(porsi)</label>
+            <input type="number" min="0" step="1" class="in-num in-rp" id="inJumlahPM" value="0">
+          </div>
+          <h4>&#128176; Food Cost</h4>
+          <div class="fc-target"><label for="inTargetHarga">Target Harga<br>per Porsi</label>
+            <input type="number" min="0" step="any" class="in-num in-rp" id="inTargetHarga" value="0">
+          </div>
+          <div class="tbl-wrap"><table class="tbl-cost"><thead><tr>
+            <th>Bahan</th><th>BK (g)</th><th>Harga/kg (Rp)</th><th>Biaya (Rp)</th>
+          </tr></thead><tbody id="tbCost"></tbody>
+          <tr class="fc-subtotal"><td colspan="3">Subtotal Bahan</td><td class="cell-num" data-calc="fc-subtotal">Rp 0</td></tr>
+          </table></div>
+          <div class="tbl-hint-mobile">&#9664; Geser tabel untuk melihat seluruh kolom &#9654;</div>
+          <div class="fc-bumbu">
+            <div class="fc-bumbu-head"><input type="checkbox" id="bmAktif">
+              <label for="bmAktif">&#129368; Bumbu (opsional)</label></div>
+            <div class="fc-bumbu-row">
+              <select class="diet-input" id="bmMode" disabled>
+                <option value="nominal">Nominal (Rp)</option>
+                <option value="persen">% dari food cost bahan</option>
+              </select>
+              <input type="number" min="0" step="any" class="in-num in-rp" id="bmNilai" value="0" disabled>
+            </div>
+            <div class="fc-bumbu-res" data-calc="bumbu-rp">Bumbu: Rp 0</div>
+          </div>
+          <div class="fc-total">
+            <div class="fc-line total"><span>Total Food Cost / Porsi</span><span data-calc="fc-total">Rp 0</span></div>
+            <div class="fc-line"><span>% terhadap Target</span><span class="pct-badge pct-ok" data-calc="fc-pct">—</span></div>
+            <div class="fc-line"><span data-calc="fc-selisih-lbl">Selisih terhadap Target</span><span data-calc="fc-selisih">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Etiket -->
+    <div class="panel" id="etiketPanel">
+      <div class="panel-head">
+        <h2>&#127991;&#65039; Etiket Makanan</h2>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-primary" id="btnUnduhEtiket">&#128247; Unduh Etiket (PNG)</button>
+          <button type="button" class="btn btn-secondary" id="btnCetakEtiket">&#128424;&#65039; Cetak</button>
+        </div>
+      </div>
+      <div id="etiketList" class="etiket-list"></div>
+    </div>
+
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="star fs1">&#10038;</span><span class="star fs2">&#10022;</span>
+  <div class="footer-inner">
+    <p class="footer-note">Sumber data: AKG 2019 (Permenkes RI No. 28 Tahun 2019) &middot; TKPI 2019 (Kemenkes RI) <span class="fstar">&#10022;</span></p>
+    <p class="footer-brand">Dietichen &copy; 2026 — by <strong>Febriani Purwaningsih, S.Gz, Dietisien</strong></p>
+  </div>
+</footer>
+
+<script src="js/data-akg.js"></script>
+<script src="js/data-tkpi.js"></script>
+<script src="js/xlsx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

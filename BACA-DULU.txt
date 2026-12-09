@@ -1,0 +1,60 @@
+================================================
+ DIETICHEN v3 — Worksheet Digital Pengawas Gizi MBG
+ by Febriani Purwaningsih, S.Gz, Dietisien
+================================================
+
+CARA PAKAI (TANPA INSTALASI):
+1. Simpan seluruh isi folder ini dalam SATU folder (jangan pisahkan berkasnya).
+2. Buka berkas "index.html" dengan peramban apa pun (Chrome, Edge, Firefox, Opera).
+   Dua klik index.html sudah cukup; tidak perlu internet maupun server.
+3. Klik "Mulai Kerja!" untuk membuka workspace.
+
+FITUR SINGKAT:
+- Penerima Manfaat & Target AKG 2019 : 6 kategori (TK/PAUD, SD, SMP, SMA,
+  Ibu Hamil, Ibu Menyusui) dengan rincian umur/jenis kelamin/trimester/periode
+  menyusui sesuai Permenkes No. 28 Tahun 2019, plus baris "Rata-rata
+  Kecukupan Gizi" per kategori. Tabel AKG ditata dua kolom berdampingan dan
+  bisa di-minimize agar fokus ke pengisian menu.
+- Generator & Kontrol Menu           : SATU tabel terpadu — bahan dengan nama
+  menu yang sama otomatis menjadi satu hidangan (sel menu menyatu), gizi &
+  food cost dihitung menyeluruh. Pilih bahan dari 1.146 data TKPI 2019;
+  %BDD ditarik otomatis dari TKPI (tidak diisi manual), berat kotor dan
+  kandungan gizi dihitung otomatis dari gramasi berat bersih.
+- Pemenuhan AKG                      : nilai tercapai vs target + persentase
+  (17 zat gizi; Vitamin A dihitung sebagai RE).
+- Food Cost                          : target harga per porsi, harga/kg per bahan,
+  komponen bumbu (nominal atau % dari food cost bahan), % terhadap target.
+- Analisis Kebutuhan Belanja (opsional) : jumlah porsi + buffer stock, kebutuhan
+  per bahan dalam gram & kilogram beserta total harganya.
+- Etiket Makanan                     : kartu siap cetak (tombol Cetak) + unduh
+  gambar PNG sesuai ukuran etiket; memuat penerima manfaat, jumlah penerima,
+  daftar menu, gizi makro, harga per porsi, dan tanggal cetak.
+- Unduh Excel (.xlsx)                : rekap lengkap & rapi (6 lembar kerja,
+  header berulang saat dicetak, teks otomatis membungkus).
+- Penyimpanan lokal & Ekspor-Impor JSON : data tersimpan otomatis di peramban,
+  dapat dipindahkan antarperangkat lewat berkas JSON. Tombolnya berada di
+  bagian bawah panel Generator & Kontrol Menu ("Berkas & data").
+
+CATATAN PENTING:
+- Semua perhitungan berjalan di sisi klien (peramban); tidak ada data yang
+  dikirim ke mana pun.
+- Data bersumber dari: Angka Kecukupan Gizi (Permenkes RI No. 28 Tahun 2019)
+  dan Tabel Komposisi Pangan Indonesia (TKPI) 2019 — angka tidak diubah
+  dari sumber resminya.
+- 1.129 bahan diambil persis dari lampiran PDF TKPI 2019 (halaman 17-70).
+  17 bahan serealia awal (AR001-AR017, termasuk "Beras giling, mentah")
+  dilengkapi dari buku TKPI 2019 Kemenkes yang sama — halaman tabel sebelum
+  rentang lampiran Anda — dengan angka persis sumber resmi.
+- Bahan yang kolom BDD-nya tidak tercantum pada TKPI (ditandai "-") otomatis
+  dianggap BDD 100% dan diberi keterangan; silakan ubah bila diperlukan.
+- Untuk memakai di banyak perangkat: salin folder ini, atau gunakan tombol
+  Ekspor JSON di satu perangkat lalu Impor JSON di perangkat lain.
+
+Struktur berkas:
+  index.html            - halaman utama (buka ini)
+  css/style.css         - tampilan
+  js/data-akg.js        - data AKG 2019
+  js/data-tkpi.js       - data TKPI 2019 (1.146 bahan)
+  js/xlsx.js            - pembuat berkas Excel (murni, tanpa pustaka luar)
+  js/app.js             - logika aplikasi
+  assets/               - logo & ikon
