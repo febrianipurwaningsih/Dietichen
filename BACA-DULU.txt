@@ -1,5 +1,5 @@
 ================================================
- DIETICHEN v3.3 — Worksheet Digital Pengawas Gizi MBG
+ DIETICHEN v3.4 — Worksheet Digital Pengawas Gizi MBG
  by Febriani Purwaningsih, S.Gz, Dietisien
 ================================================
 
@@ -24,7 +24,8 @@ FITUR SINGKAT:
   adalah 35% x rata-rata AKG kategori (1 porsi makan siang).
 - Generator & Kontrol Menu           : SATU tabel terpadu per paket — bahan
   dengan nama menu sama otomatis menjadi satu hidangan; gizi & food cost
-  dihitung menyeluruh. Tombol "Tambah bahan" ada di dalam tabel di bawah
+  dihitung menyeluruh; tabel kini memuat kolom Serat (g) di
+  samping Karbohidrat. Tombol "Tambah bahan" ada di dalam tabel di bawah
   tiap hidangan; hapus bahan dengan ikon tong sampah merah.
 - Food Cost                          : target harga per porsi, harga/kg per bahan
   (HANYA bahan paket aktif yang tampil; total belanja tetap mengakumulasi
@@ -35,17 +36,21 @@ FITUR SINGKAT:
 - Etiket Makanan                     : satu etiket ringkas per paket
   (persegi panjang, tidak memanjang ke bawah; maksimal 4 kolom, ke bawah
   tidak terbatas). Susunan etiket atas ke bawah: judul + paket · siklus,
-  Pengawas Gizi & Penerima Manfaat, gizi makro, menu, harga per porsi;
-  footer: tanggal cetak + lisensi kecil. Susunan sama berlaku di layar dan Cetak.
+  Pengawas Gizi & Penerima Manfaat, gizi makro (kini termasuk Serat), menu,
+  harga per porsi;
+  footer: tanggal cetak + lisensi kecil. Susunan sama berlaku di layar, Cetak, dan gambar PNG. Tombol
+  "Unduh Etiket (PNG)" menghasilkan SATU gambar berisi seluruh etiket
+  siklus (semua paket dalam gambar yang sama).
 - Unduh Excel (.xlsx)                : rekap SATU SIKLUS penuh — sheet
   Ringkasan per paket, Rincian Bahan, Food Cost, Analisis Belanja siklus,
   Etiket, dan Target AKG. Tombolnya di bawah Analisis Kebutuhan Belanja.
 - Penyimpanan lokal                  : data tersimpan otomatis di peramban.
 - Warna                              : seluruh aksen oranye (tabel belanja,
   tombol Excel, etiket) memakai tone krem-aprikot lembut (soft) dan tampil FLAT tanpa gradasi
-  pada header tabel belanja. Fitur "Unduh PDF (1 siklus)" dan "Unduh
-  gambar etiket" dihapus; gunakan tombol Cetak lalu "Save as PDF"
-  dari peramban.
+  pada header tabel belanja. Fitur "Unduh PDF (1 siklus)" dihapus; gunakan
+  tombol Cetak lalu "Save as PDF" dari peramban. Tombol "Unduh Etiket
+  (PNG)" tersedia kembali sejak v3.4 (semua etiket siklus dalam satu
+  gambar).
 
 CATATAN PENTING:
 - Semua perhitungan berjalan di sisi klien (peramban); tidak ada data yang

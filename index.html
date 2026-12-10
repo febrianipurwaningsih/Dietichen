@@ -126,7 +126,7 @@
               <th class="small">Nama Bahan <span style="opacity:.75">(TKPI 2019)</span></th>
               <th class="small">Berat<br>Bersih (g)</th><th class="small">%BDD<br>(TKPI)</th>
               <th class="small">Berat<br>Kotor (g)</th><th class="small">Energi<br>(kkal)</th>
-              <th class="small">Protein<br>(g)</th><th class="small">Lemak<br>(g)</th><th class="small">KH<br>(g)</th>
+              <th class="small">Protein<br>(g)</th><th class="small">Lemak<br>(g)</th><th class="small">KH<br>(g)</th><th class="small">Serat<br>(g)</th>
               <th class="small" title="Rincian zat gizi lengkap">&#9432;</th>
             </tr></thead>
             <tbody id="tbBahan"></tbody>
@@ -137,6 +137,7 @@
               <td class="cell-num" data-calc="tot-bk">0</td>
               <td class="cell-num" data-calc="tot-energi">0</td><td class="cell-num" data-calc="tot-protein">0</td>
               <td class="cell-num" data-calc="tot-lemak">0</td><td class="cell-num" data-calc="tot-kh">0</td>
+              <td class="cell-num" data-calc="tot-serat">0</td>
               <td></td>
             </tr></tfoot>
           </table></div>
@@ -190,6 +191,7 @@
       <div class="panel-head">
         <h2>&#127991;&#65039; Etiket Makanan <span class="etiket-count" id="etiketCount"></span></h2>
         <div class="panel-actions">
+          <button type="button" class="btn btn-primary" id="btnUnduhEtiket">&#128247; Unduh Etiket (PNG)</button>
           <button type="button" class="btn btn-secondary" id="btnCetakEtiket">&#128424;&#65039; Cetak</button>
         </div>
       </div>
