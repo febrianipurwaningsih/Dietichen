@@ -221,6 +221,29 @@ th.th-buf{font-size:.68rem!important;line-height:1.25}
 .row-actions{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
 .row-hint{font-size:.78rem;color:var(--ink-soft)}
 
+/* ---------- Bar paket menu (multi-hari dalam 1 siklus) ---------- */
+.siklus-box{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#fff8e8,#fdf3da);border:1px solid var(--amber-line);border-radius:999px;padding:6px 10px 6px 16px;flex-wrap:wrap}
+.siklus-box label{font-size:.8rem;font-weight:800;color:#9a6200;white-space:nowrap}
+.siklus-box input{border:1.5px solid var(--amber-line);border-radius:999px;padding:6px 14px;font-size:.86rem;min-width:200px;background:#fff;font-family:inherit}
+.siklus-box input:focus{outline:none;border-color:var(--orange-dark);box-shadow:0 0 0 3px rgba(232,145,45,.15)}
+.paket-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 14px;padding:10px 12px;background:linear-gradient(135deg,#f2faf8,#eaf5f1);border:1px solid var(--teal-line);border-radius:var(--radius-sm)}
+.pkt-tab{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--teal-line);border-radius:999px;padding:7px 12px;cursor:pointer;user-select:none;transition:.15s;font-size:.86rem;min-width:0}
+.pkt-tab:hover{border-color:var(--teal);background:var(--teal-bg)}
+.pkt-tab.aktif{background:var(--grad-main);border-color:transparent;color:#fff;box-shadow:0 3px 12px rgba(12,70,71,.28)}
+.pkt-tab.aktif .pkt-idx{background:#fff;color:var(--teal-deep)}
+.pkt-tab.aktif .pkt-name{color:#fff;font-weight:800}
+.pkt-idx{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--teal-bg);color:var(--teal-deep);font-weight:800;font-size:.82rem;flex:0 0 auto}
+.pkt-name{font-weight:700;color:var(--teal-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.pkt-x{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:var(--red);font-size:1.05rem;font-weight:700;line-height:1;flex:0 0 auto}
+.pkt-x:hover{background:var(--red-bg)}
+.pkt-tab.aktif .pkt-x{color:#ffd9d9}
+.pkt-tab.aktif .pkt-x:hover{background:rgba(255,255,255,.2)}
+.pkt-add{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1.8px dashed var(--teal);color:var(--teal-dark);border-radius:999px;padding:7px 16px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.pkt-add:hover{background:var(--teal-bg);border-style:solid}
+.pkt-add svg{width:13px;height:13px}
+.gen-sub{font-size:.82rem;font-weight:600;color:var(--ink-soft);margin-left:6px}
+.etiket-count{font-size:.8rem;font-weight:700;color:var(--ink-soft);margin-left:6px}
+
 /* ---------- Identitas pengawas gizi ---------- */
 .pengawas-bar{display:grid;grid-template-columns:1.2fr 1.2fr;gap:14px 18px;align-items:end;background:linear-gradient(135deg,#f2faf8,#eaf5f1);border:1px solid var(--teal-line);border-radius:var(--radius-sm);padding:16px 18px}
 .pengawas-field{display:flex;flex-direction:column;gap:5px}
@@ -264,6 +287,7 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
 .tbl-cost th{background:#e2f1e4;color:var(--teal-deep);padding:7px 6px;font-size:.7rem;font-weight:800;text-align:center;border-bottom:2px solid var(--teal-line)}
 .tbl-cost td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl-cost .c-bahan{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl-cost .c-paket{font-size:.72rem;font-weight:700;color:var(--teal-dark);white-space:nowrap}
 .tbl-cost .in-num{width:74px}
 .fc-subtotal td{background:var(--teal-bg);font-weight:800;white-space:nowrap}
 .fc-bumbu{border:1.5px solid var(--amber-line);background:var(--amber-bg);border-radius:var(--radius-sm);padding:11px 12px;margin:12px 0}
@@ -292,7 +316,13 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
 .tbl-belanja tfoot td{background:#fdf1dd;font-weight:800;border-top:2px solid var(--orange-dark);white-space:nowrap}
 
 /* ---------- Etiket ---------- */
-.etiket-list{display:flex;justify-content:center}
+.etiket-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-items:start}
+/* maksimal 4 etiket berdampingan pada layar lebar; makin banyak paket
+   dalam siklus, kartu otomatis mengecil (baris ke bawah tidak terbatas) */
+@media (min-width:1500px){.etiket-list{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1024px) and (max-width:1499px){.etiket-list{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:640px) and (max-width:1023px){.etiket-list{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:639px){.etiket-list{grid-template-columns:1fr}}
 .etiket{position:relative;width:100%;max-width:760px;border:2px solid var(--teal);border-radius:var(--radius);background:var(--white);overflow:hidden;box-shadow:var(--shadow)}
 .etiket-head{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#fffdf7,#fff6e3);border-bottom:2px solid var(--teal);padding:12px 18px}
 .etiket-head .etiket-logo{width:46px;height:46px;flex:0 0 auto}
@@ -311,6 +341,7 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
 .etiket-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:linear-gradient(100deg,#eef8f5,#e4f2ee);border-top:1px solid var(--teal-line);font-size:.76rem;color:var(--ink-soft);flex-wrap:wrap;gap:4px}
 .etiket-foot b{color:var(--teal-deep)}
 .et-credit{font-size:.7rem;font-weight:400;color:var(--ink-soft)}
+.etiket-act{display:flex;justify-content:flex-end;padding:0 14px 12px;background:linear-gradient(100deg,#eef8f5,#e4f2ee)}
 .etiket-empty{color:var(--ink-soft);font-size:.9rem}
 
 /* ---------- Toast ---------- */
@@ -364,7 +395,8 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
   #view-workspace > .panel:not(#etiketPanel){display:none !important}
   #etiketPanel{box-shadow:none;border:none;padding:0;margin:0}
   #etiketPanel .panel-head{display:none}
-  .etiket-list{display:block}
-  .etiket{page-break-inside:avoid;break-inside:avoid;border:1.5px solid #333;margin-bottom:12px;border-radius:8px;box-shadow:none;max-width:100%}
+  .etiket-list{display:grid !important;grid-template-columns:repeat(2,1fr) !important;gap:10px}
+  .etiket{page-break-inside:avoid;break-inside:avoid;border:1.5px solid #333;box-shadow:none;max-width:100%}
+  .etiket-act{display:none !important}
   main{padding:0;max-width:100%}
 }

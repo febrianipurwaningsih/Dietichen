@@ -109,8 +109,13 @@
     <!-- Panel 3: Generator & Kontrol Menu -->
     <div class="panel">
       <div class="panel-head">
-        <h2>&#127869;&#65039; Generator &amp; Kontrol Menu</h2>
+        <h2 id="generatorLabel">&#127869;&#65039; Generator &amp; Kontrol Menu</h2>
+        <div class="siklus-box">
+          <label for="inSiklus">Nama Siklus</label>
+          <input type="text" class="diet-input" id="inSiklus" placeholder="contoh: 1 / A / Bulan Agustus" style="min-width:200px">
+        </div>
       </div>
+      <div class="paket-bar" id="paketBar"></div>
       <div id="menuEmpty" class="empty-note hidden">Belum ada bahan. Tulis menu &amp; bahan pertama Anda pada tabel di bawah ini.</div>
       <div class="menu-grid">
         <div class="menu-left">
@@ -154,7 +159,7 @@
             <input type="number" min="0" step="any" class="in-num in-rp" id="inTargetHarga" value="0">
           </div>
           <div class="tbl-wrap"><table class="tbl-cost"><thead><tr>
-            <th>Bahan</th><th>BK (g)</th><th>Harga/kg (Rp)</th><th>Biaya (Rp)</th>
+            <th>Paket</th><th>Bahan</th><th>BK (g)</th><th>Harga/kg (Rp)</th><th>Biaya (Rp)</th>
           </tr></thead><tbody id="tbCost"></tbody>
           <tr class="fc-subtotal"><td colspan="3">Subtotal Bahan</td><td class="cell-num" data-calc="fc-subtotal">Rp 0</td></tr>
           </table></div>
@@ -183,9 +188,10 @@
     <!-- Panel 3: Etiket -->
     <div class="panel" id="etiketPanel">
       <div class="panel-head">
-        <h2>&#127991;&#65039; Etiket Makanan</h2>
+        <h2>&#127991;&#65039; Etiket Makanan <span class="etiket-count" id="etiketCount"></span></h2>
         <div class="panel-actions">
-          <button type="button" class="btn btn-primary" id="btnUnduhEtiket">&#128247; Unduh Etiket (PNG)</button>
+          <button type="button" class="btn btn-primary" id="btnUnduhEtiket">&#128247; Unduh PNG (semua etiket)</button>
+          <button type="button" class="btn btn-accent" id="btnUnduhEtiketPdf">&#128196; Unduh PDF (1 siklus)</button>
           <button type="button" class="btn btn-secondary" id="btnCetakEtiket">&#128424;&#65039; Cetak</button>
         </div>
       </div>
@@ -206,6 +212,7 @@
 <script src="js/data-akg.js"></script>
 <script src="js/data-tkpi.js"></script>
 <script src="js/xlsx.js"></script>
+<script src="js/pdf.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

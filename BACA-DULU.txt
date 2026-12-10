@@ -1,5 +1,5 @@
 ================================================
- DIETICHEN v3.1 — Worksheet Digital Pengawas Gizi MBG
+ DIETICHEN v3.2 — Worksheet Digital Pengawas Gizi MBG
  by Febriani Purwaningsih, S.Gz, Dietisien
 ================================================
 
@@ -7,39 +7,38 @@ CARA PAKAI (TANPA INSTALASI):
 1. Simpan seluruh isi folder ini dalam SATU folder (jangan pisahkan berkasnya).
 2. Buka berkas "index.html" dengan peramban apa pun (Chrome, Edge, Firefox, Opera).
    Dua klik index.html sudah cukup; tidak perlu internet maupun server.
-3. Isi Nama Pengawas Gizi, pilih kategori penerima manfaat, lalu susun menu.
+3. Isi Nama Pengawas Gizi, beri Nama Siklus, pilih kategori penerima manfaat,
+   lalu susun menu per paket hari.
 
 FITUR SINGKAT:
-- Identitas Pengawas Gizi           : nama & jabatan pengawas gizi diisi di
-  panel paling atas; otomatis tercantum pada Etiket Makanan dan rekap Excel.
+- Identitas Pengawas Gizi           : nama & jabatan diisi di panel paling atas;
+  otomatis tercantum pada setiap etiket dan rekap Excel.
+- Siklus Multi-Paket (BARU)         : 1 siklus berisi beberapa paket menu untuk
+  menghindari kebosanan (mis. siklus 30 hari). Klik "Tambah Menu Hari
+  Berikutnya" untuk paket baru; label tiap tab bisa langsung diganti
+  (Hari 1, Hari 2, ...). Contoh: Hari 1 = nasi, ayam balado, tempe goreng,
+  selada; Hari 2 = nasi, telur dadar, tahu bacem, sayur bayem; dst.
 - Penerima Manfaat & Target AKG 2019 : 6 kategori (TK/PAUD, SD, SMP, SMA,
-  Ibu Hamil, Ibu Menyusui). Rentang usia pada tabel hanya REFERENSI angka
-  kecukupan gizi (Permenkes No. 28/2019) — tidak perlu dipilih.
-  Pembanding menu adalah RATA-RATA AKG kategori dikali 35% (porsi makan
-  siang sesuai anjuran MBG), ditampilkan jelas pada panel AKG.
-- Generator & Kontrol Menu           : SATU tabel terpadu — bahan dengan nama
-  menu yang sama otomatis menjadi satu hidangan; gizi & food cost dihitung
-  menyeluruh. Pilih bahan dari 1.146 data TKPI 2019; %BDD ditarik otomatis.
-  Tombol "Tambah bahan" berada tepat di bawah tiap kelompok menu di dalam
-  tabel; tombol "Tambah Menu" berada di bawah tabel. Hapus bahan dengan
-  ikon tong sampah merah di sebelah nama bahan.
-- Pemenuhan Gizi Makan Siang         : nilai tercapai dibandingkan dengan
-  35% rata-rata AKG kategori penerima manfaat + persentase (17 zat gizi;
-  Vitamin A dihitung sebagai RE).
-- Food Cost                          : target harga per porsi, harga/kg per bahan,
-  komponen bumbu (nominal atau % dari food cost bahan), % terhadap target.
-- Analisis Kebutuhan Belanja (opsional) : jumlah porsi + BUFFER STOCK PER BAHAN
-  (mis. ayam 10%, tempe 15% — diatur sendiri per bahan), kebutuhan per bahan
-  dalam gram & kilogram beserta total harganya.
-- Etiket Makanan                     : kartu siap cetak + unduh gambar PNG;
-  memuat nama pengawas gizi, penerima manfaat, jumlah penerima, daftar menu,
-  gizi makro, harga per porsi, dan tanggal cetak. Lisensi kecil di kanan bawah.
-- Unduh Excel (.xlsx)                : tombolnya berada DI BAWAH Analisis
-  Kebutuhan Belanja. Rekap lengkap & rapi (6 lembar kerja, header berulang
-  saat dicetak, teks otomatis membungkus) — memuat nama pengawas gizi,
-  pembanding 35% rata-rata AKG, dan buffer per bahan.
-- Penyimpanan lokal                  : data tersimpan otomatis di peramban
-  (localStorage) — tidak perlu tombol simpan.
+  Ibu Hamil, Ibu Menyusui). Rentang usia hanya REFERENSI angka kecukupan
+  gizi (Permenkes 28/2019) — tidak perlu dipilih. Pembanding tiap paket
+  adalah 35% x rata-rata AKG kategori (1 porsi makan siang).
+- Generator & Kontrol Menu           : SATU tabel terpadu per paket — bahan
+  dengan nama menu sama otomatis menjadi satu hidangan; gizi & food cost
+  dihitung menyeluruh. Tombol "Tambah bahan" ada di dalam tabel di bawah
+  tiap hidangan; hapus bahan dengan ikon tong sampah merah.
+- Food Cost                          : target harga per porsi, harga/kg per bahan
+  (semua bahan dari semua paket tampil sekaligus), bumbu opsional.
+- Analisis Kebutuhan Belanja (opsional) : mengakumulasi SELURUH paket dalam
+  siklus; buffer stock diatur per bahan (mis. ayam 10%, tempe 15%).
+- Etiket Makanan                     : satu etiket per paket; tampil berderet
+  (maksimal 4 kolom, ke bawah tidak terbatas — makin banyak paket makin
+  kecil kartunya). Unduh PNG per etiket, PNG semua sekaligus, atau PDF
+  seluruh etiket 1 siklus (2 etiket per halaman A4). Etiket memuat nama
+  pengawas gizi, paket, siklus, daftar menu, gizi makro, harga per porsi.
+- Unduh Excel (.xlsx)                : rekap SATU SIKLUS penuh — sheet
+  Ringkasan per paket, Rincian Bahan, Food Cost, Analisis Belanja siklus,
+  Etiket, dan Target AKG. Tombolnya di bawah Analisis Kebutuhan Belanja.
+- Penyimpanan lokal                  : data tersimpan otomatis di peramban.
 
 CATATAN PENTING:
 - Semua perhitungan berjalan di sisi klien (peramban); tidak ada data yang
@@ -48,9 +47,8 @@ CATATAN PENTING:
   dan Tabel Komposisi Pangan Indonesia (TKPI) 2019 — angka tidak diubah
   dari sumber resminya.
 - 1.129 bahan diambil persis dari lampiran PDF TKPI 2019 (halaman 17-70).
-  17 bahan serealia awal (AR001-AR017, termasuk "Beras giling, mentah")
-  dilengkapi dari buku TKPI 2019 Kemenkes yang sama dengan angka persis
-  sumber resmi.
+  17 bahan serealia awal (AR001-AR017) dilengkapi dari buku TKPI 2019
+  Kemenkes yang sama dengan angka persis sumber resmi.
 - Bahan yang kolom BDD-nya tidak tercantum pada TKPI (ditandai "-") otomatis
   dianggap BDD 100% dan diberi keterangan; silakan ubah bila diperlukan.
 - Untuk memakai di banyak perangkat: salin folder ini ke perangkat lain.
@@ -61,5 +59,6 @@ Struktur berkas:
   js/data-akg.js        - data AKG 2019
   js/data-tkpi.js       - data TKPI 2019 (1.146 bahan)
   js/xlsx.js            - pembuat berkas Excel (murni, tanpa pustaka luar)
+  js/pdf.js             - pembuat berkas PDF etiket (murni, tanpa pustaka luar)
   js/app.js             - logika aplikasi
   assets/               - logo & ikon
