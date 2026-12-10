@@ -49,8 +49,12 @@ CATATAN PENTING:
 - 1.129 bahan diambil persis dari lampiran PDF TKPI 2019 (halaman 17-70).
   17 bahan serealia awal (AR001-AR017) dilengkapi dari buku TKPI 2019
   Kemenkes yang sama dengan angka persis sumber resmi.
-- Bahan yang kolom BDD-nya tidak tercantum pada TKPI (ditandai "-") otomatis
-  dianggap BDD 100% dan diberi keterangan; silakan ubah bila diperlukan.
+- Bahan yang kolom BDD-nya tidak tercantum pada TKPI (ditandai "-") diberi
+  keterangan. IKAN & hasil laut tanpa BDD otomatis dianggap BDD 80%
+  (keputusan pengawas gizi, mengacu DKBM); bahan lain dianggap 100%.
+- "Ikan lele, segar" (kode GR041a) ditambahkan dari FatSecret — ikan lele
+  mentah per 100 g: energi 105 kkal, protein 18,47 g, lemak 2,85 g,
+  karbohidrat 0 g; BDD 80% (DKBM).
 - Untuk memakai di banyak perangkat: salin folder ini ke perangkat lain.
 
 Struktur berkas:

@@ -316,32 +316,32 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
 .tbl-belanja tfoot td{background:#fdf1dd;font-weight:800;border-top:2px solid var(--orange-dark);white-space:nowrap}
 
 /* ---------- Etiket ---------- */
-.etiket-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-items:start}
-/* maksimal 4 etiket berdampingan pada layar lebar; makin banyak paket
-   dalam siklus, kartu otomatis mengecil (baris ke bawah tidak terbatas) */
+.etiket-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:stretch}
+/* maksimal 4 etiket berdampingan pada layar lebar; kartu RINGKAS tetap
+   persegi panjang (±2:1) — tidak memanjang ke bawah saat teks banyak */
 @media (min-width:1500px){.etiket-list{grid-template-columns:repeat(4,1fr)}}
 @media (min-width:1024px) and (max-width:1499px){.etiket-list{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:640px) and (max-width:1023px){.etiket-list{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:639px){.etiket-list{grid-template-columns:1fr}}
-.etiket{position:relative;width:100%;max-width:760px;border:2px solid var(--teal);border-radius:var(--radius);background:var(--white);overflow:hidden;box-shadow:var(--shadow)}
-.etiket-head{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#fffdf7,#fff6e3);border-bottom:2px solid var(--teal);padding:12px 18px}
-.etiket-head .etiket-logo{width:46px;height:46px;flex:0 0 auto}
-.etiket-head .et-title{font-size:1.12rem;font-weight:800;color:var(--teal-deep);letter-spacing:.3px;display:block;line-height:1.2}
-.etiket-head .et-sub{font-size:.76rem;color:var(--orange-dark);font-weight:700;letter-spacing:.6px}
-.etiket-body{padding:14px 18px}
-.etiket-row{display:flex;gap:10px;font-size:.9rem;padding:3px 0}
-.etiket-row .e-lbl{color:var(--ink-soft);min-width:165px;font-weight:600}
-.etiket-row .e-val{font-weight:700;color:var(--ink);word-break:break-word}
-.etiket-gizi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
-.eg-item{background:linear-gradient(135deg,#eef8f5,#e2f2ec);border:1px solid var(--teal-line);border-radius:10px;text-align:center;padding:10px 4px}
-.eg-val{font-weight:800;font-size:1.12rem;color:var(--teal-deep);font-variant-numeric:tabular-nums}
-.eg-lbl{font-size:.7rem;color:var(--ink-soft);font-weight:600}
-.etiket-harga{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#fff6e8,#fdf0da);border:1.5px solid var(--amber-line);border-radius:10px;padding:9px 14px;font-size:.92rem;font-weight:700;color:#7c4f00}
-.etiket-harga b{font-size:1.15rem;color:var(--orange-dark);font-variant-numeric:tabular-nums}
-.etiket-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:linear-gradient(100deg,#eef8f5,#e4f2ee);border-top:1px solid var(--teal-line);font-size:.76rem;color:var(--ink-soft);flex-wrap:wrap;gap:4px}
+.etiket{position:relative;width:100%;max-width:760px;border:2px solid var(--teal);border-radius:var(--radius);background:var(--white);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.etiket-head{display:flex;align-items:center;gap:10px;background:linear-gradient(100deg,#fffdf7,#fff6e3);border-bottom:2px solid var(--teal);padding:8px 12px;flex-wrap:wrap}
+.etiket-head .etiket-logo{width:36px;height:36px;flex:0 0 auto}
+.etiket-head .et-title{font-size:.92rem;font-weight:800;color:var(--teal-deep);letter-spacing:.2px;display:block;line-height:1.15}
+.etiket-head .et-sub{font-size:.6rem;color:var(--orange-dark);font-weight:700;letter-spacing:.5px}
+.et-paket{margin-left:auto;background:linear-gradient(135deg,#eef8f5,#e2f2ec);border:1px solid var(--teal-line);color:var(--teal-deep);border-radius:99px;font-size:.72rem;font-weight:800;padding:3px 10px;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.etiket-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto}
+.etiket-gizi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
+.eg-item{background:linear-gradient(135deg,#eef8f5,#e2f2ec);border:1px solid var(--teal-line);border-radius:8px;text-align:center;padding:6px 2px}
+.eg-val{font-weight:800;font-size:.95rem;color:var(--teal-deep);font-variant-numeric:tabular-nums}
+.eg-lbl{font-size:.6rem;color:var(--ink-soft);font-weight:600}
+.etiket-menu{font-size:.78rem;color:var(--ink);line-height:1.35;word-break:break-word}
+.etiket-menu .em-lbl{font-weight:800;color:var(--teal-dark)}
+.etiket-harga{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#fff6e8,#fdf0da);border:1.5px solid var(--amber-line);border-radius:8px;padding:7px 12px;font-size:.82rem;font-weight:700;color:#7c4f00}
+.etiket-harga b{font-size:1rem;color:var(--orange-dark);font-variant-numeric:tabular-nums}
+.etiket-foot{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:linear-gradient(100deg,#eef8f5,#e4f2ee);border-top:1px solid var(--teal-line);font-size:.68rem;color:var(--ink-soft);flex-wrap:wrap;gap:3px}
 .etiket-foot b{color:var(--teal-deep)}
-.et-credit{font-size:.7rem;font-weight:400;color:var(--ink-soft)}
-.etiket-act{display:flex;justify-content:flex-end;padding:0 14px 12px;background:linear-gradient(100deg,#eef8f5,#e4f2ee)}
+.et-credit{font-size:.62rem;font-weight:400;color:var(--ink-soft)}
+.etiket-act{display:flex;justify-content:flex-end;padding:0 12px 10px;background:linear-gradient(100deg,#eef8f5,#e4f2ee)}
 .etiket-empty{color:var(--ink-soft);font-size:.9rem}
 
 /* ---------- Toast ---------- */

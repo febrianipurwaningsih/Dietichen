@@ -907,6 +907,7 @@ const TKPI_DATA = [
 ["GR039","Ikan layang, segar","DABM-1964",80.0,74.0,109.0,22.0,1.7,0.0,0.0,2.3,50.0,150.0,2.0,null,null,null,null,45.0,0.0,null,0.05,null,null,0.0],
 ["GR040","Ikan layur, segar","KZGPI-1990",49.0,80.1,82.0,18.0,1.0,0.4,0.0,0.5,48.0,229.0,2.2,null,null,null,null,4.0,null,0.0,0.04,null,null,0.0],
 ["GR041","Ikan lehoma, segar","KZGMI-2001",null,77.6,90.0,20.4,0.9,0.0,null,1.1,88.0,270.0,0.7,56.0,281.0,0.3,0.9,1047.0,null,null,0.32,0.03,0.2,null],
+["GR041a","Ikan lele, segar","FatSecret (mentah)",80.0,null,105.0,18.47,2.85,0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
 ["GR042","Ikan lemuru, segar","DABM-1964",80.0,76.0,112.0,20.0,3.0,0.0,0.0,1.0,20.0,100.0,1.0,null,null,null,null,30.0,0.0,null,0.05,null,null,0.0],
 ["GR043","Ikan lidah, segar","KZGPI-1990",null,78.3,104.0,15.6,3.2,2.0,0.0,0.9,30.0,143.0,2.0,null,null,null,null,33.0,null,0.0,0.03,null,null,0.0],
 ["GR044","Ikan malalugis, segar","KZGMI-2001",null,75.6,99.0,20.6,1.4,0.9,null,1.5,164.0,330.0,0.5,76.0,282.0,0.2,0.9,661.0,null,null,0.3,0.02,0.5,null],

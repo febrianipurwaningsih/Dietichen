@@ -334,12 +334,29 @@
   /* ============ 8. Perhitungan ============ */
   function tkpiRow(kode) { return kode ? TKPI_IDX[kode] : null; }
 
+  /* BDD ikan: TKPI banyak mencantumkan BDD ikan sebagai "-" (null).
+     Aturan praktik: ikan tanpa BDD TKPI dianggap 80% (mis. lele, bandeng,
+     gabus, kakap segar). Cakupan: kode GR (ikan segar), GP (ikan & hasil
+     laut olahan), DP (kepiting/udang dsb.), DR (siput/kerang dsb.),
+     ER (udang) — kecuali "ikan telur" (HP). Sumber keputusan: DKBM. */
+  const KODE_IKAN = /^(GR|GP|DP|DR|ER)/;
+  const BDD_IKAN_DEFAULT = 80;
+
+  function isFishRow(row) {
+    if (!row) return false;
+    if (/^HP/.test(row[0])) return false;         // telur ikan asin — bukan daging ikan
+    return KODE_IKAN.test(row[0]);
+  }
+
   /* BDD otomatis dari TKPI (tidak diisi pengguna) */
   function bddOf(b) {
     const row = tkpiRow(b.kode);
     if (!row) return null;
     const v = row[TF.bdd];
-    return v == null ? 100 : v;
+    if (v != null) return v;
+    // ikan: pakai 80 (keputusan pengawas gizi; DKBM)
+    if (isFishRow(row)) return BDD_IKAN_DEFAULT;
+    return 100;
   }
 
   function bahanCalc(b) {
@@ -486,15 +503,11 @@
     html += addMenuRowHtml();
     tb.innerHTML = html;
 
-    // tabel food cost: SEMUA bahan dari SEMUA paket (harga bisa diisi kapan saja,
-    // tidak tergantung tab yang aktif)
-    let costHtml = '';
-    state.paket.forEach(pk => {
-      pk.rows.forEach(b => {
-        costHtml += costRowHtml(pk, b);
-      });
-    });
-    $('#tbCost').innerHTML = costHtml;
+    // tabel food cost: hanya PAKET AKTIF — food cost tiap hari berbeda
+    // anggaran, tidak perlu mencampur paket lain di layar (total belanja
+    // keseluruhan siklus tetap diakumulasi pada tabel Analisis Belanja)
+    const pkA = activePaket();
+    $('#tbCost').innerHTML = pkA.rows.map(b => costRowHtml(b)).join('');
     renderBelanja();
     recalcAll();
   }
@@ -534,9 +547,8 @@
       '<tr class="detail-row hidden" data-detail="' + b.id + '"><td colspan="11"><div class="detail-grid" data-detail-grid></div></td></tr>';
   }
 
-  function costRowHtml(pk, b) {
+  function costRowHtml(b) {
     return '<tr data-cost="' + b.id + '">' +
-      '<td class="c-paket">' + esc(paketLabel(pk)) + '</td>' +
       '<td class="c-bahan" data-cnama>—</td>' +
       '<td class="cell-num" data-cbk>—</td>' +
       '<td class="cell-num"><input type="number" min="0" step="any" class="in-num" value="' + (b.harga || 0) + '" data-act="bahan-harga" data-row="' + b.id + '"></td>' +
@@ -545,28 +557,26 @@
 
   function renderBelanja() {
     const el = $('#belanjaWrap');
+    const pkA = activePaket();
     el.innerHTML =
       '<h4>&#128722; Analisis Kebutuhan Belanja <label style="font-weight:600;font-size:.85rem;display:flex;align-items:center;gap:6px">' +
       '<input type="checkbox" id="blAktif"' + (state.belanja.aktif ? ' checked' : '') + '> aktifkan (opsional)</label></h4>' +
       '<div class="belanja-inputs">' +
-      '<span style="font-size:.8rem;color:var(--ink-soft)">Mengakumulasi <b>seluruh paket menu dalam siklus</b>' + (state.siklus.trim() ? ' (' + esc(state.siklus.trim()) + ')' : '') +
-      '. Jumlah porsi mengikuti <b>Jumlah Penerima Manfaat</b> pada panel kanan; atur <b>buffer stock per bahan</b> pada kolom Buffer (%).</span>' +
+      '<span style="font-size:.8rem;color:var(--ink-soft)">Tabel berikut untuk <b>' + esc(paketLabel(pkA)) + '</b> saja' +
+      (state.siklus.trim() ? ' · Siklus ' + esc(state.siklus.trim()) : '') +
+      '; <b>Total Belanja 1 Siklus</b> di baris bawah tetap mengakumulasi seluruh paket. Atur <b>buffer stock per bahan</b> pada kolom Buffer (%).</span>' +
       '</div>' +
       '<div class="tbl-wrap alt"><table class="tbl-belanja"><thead><tr>' +
-      '<th>Paket</th><th>Bahan</th><th>Menu</th><th class="th-buf">Buffer<br>(%)</th><th>Kebutuhan (g)</th><th>Kebutuhan (kg)</th><th>Total Harga (Rp)</th>' +
+      '<th>Bahan</th><th>Menu</th><th class="th-buf">Buffer<br>(%)</th><th>Kebutuhan (g)</th><th>Kebutuhan (kg)</th><th>Total Harga (Rp)</th>' +
       '</tr></thead><tbody id="tbBelanja"></tbody>' +
-      '<tfoot><tr><td colspan="6">Total Belanja 1 Siklus</td><td class="cell-num" data-calc="bl-total">Rp 0</td></tr></tfoot></table></div>' +
-      '<p class="fc-note">Kebutuhan = Berat Kotor × jumlah porsi × (1 + Buffer bahan %), dijumlahkan dari semua paket dalam siklus. Harga mengikuti kolom "Harga/kg" pada panel Food Cost.</p>';
-    // baris belanja: SEMUA bahan dari SEMUA paket (bukan hanya paket aktif)
-    let blHtml = '';
-    state.paket.forEach(pk => {
-      pk.rows.forEach(b => {
-        blHtml += '<tr data-bl="' + b.id + '"><td data-bl-paket>—</td><td data-bl-nama>—</td><td data-bl-menu>—</td>' +
-          '<td class="cell-num"><input type="number" min="0" step="any" class="in-num buf" value="' + (b.buffer == null ? 10 : b.buffer) + '" data-act="bahan-buffer" data-row="' + b.id + '" title="Buffer stock bahan ini (%)"></td>' +
-          '<td class="cell-num" data-bl-g>—</td><td class="cell-num" data-bl-kg>—</td><td class="cell-num" data-bl-harga>—</td></tr>';
-      });
-    });
-    $('#tbBelanja').innerHTML = blHtml;
+      '<tfoot><tr><td colspan="5">Total Belanja 1 Siklus (seluruh ' + state.paket.length + ' paket)</td><td class="cell-num" data-calc="bl-total">Rp 0</td></tr></tfoot></table></div>' +
+      '<p class="fc-note">Kebutuhan = Berat Kotor × jumlah porsi × (1 + Buffer bahan %). Baris menampilkan bahan ' + esc(paketLabel(pkA)) + '; total menggabungkan semua paket dalam siklus.</p>';
+    // baris belanja: hanya bahan PAKET AKTIF (harga/buffer paket lain tetap
+    // tersimpan di data — diisi saat tab paket itu dibuka)
+    $('#tbBelanja').innerHTML = pkA.rows.map(b =>
+      '<tr data-bl="' + b.id + '"><td data-bl-nama>—</td><td data-bl-menu>—</td>' +
+      '<td class="cell-num"><input type="number" min="0" step="any" class="in-num buf" value="' + (b.buffer == null ? 10 : b.buffer) + '" data-act="bahan-buffer" data-row="' + b.id + '" title="Buffer stock bahan ini (%)"></td>' +
+      '<td class="cell-num" data-bl-g>—</td><td class="cell-num" data-bl-kg>—</td><td class="cell-num" data-bl-harga>—</td></tr>').join('');
     $('#blAktif').addEventListener('change', function () {
       state.belanja.aktif = this.checked; recalcAll(); saveState();
     });
@@ -590,8 +600,6 @@
       const tb = $('[data-bl="' + b.id + '"]');
       if (tb) {
         const r = sc.belanja.rows.find(x => x.rc.b === b);
-        const pkB = state.paket.find(p => p.rows.some(x => x.id === b.id));
-        $('[data-bl-paket]', tb).textContent = pkB ? paketLabel(pkB) : '—';
         $('[data-bl-nama]', tb).textContent = b.nama || '(bahan)';
         $('[data-bl-menu]', tb).textContent = (b.menu || '').trim() || '—';
         if (state.belanja.aktif && sc.porsi > 0) {
@@ -640,15 +648,23 @@
     const bddEl = $('[data-calc="bdd"]', tr);
     if (rc.c.matched) {
       const trow = tkpiRow(b.kode);
-      bddEl.innerHTML = '<span class="bdd-auto" title="BDD otomatis dari data TKPI 2019">' +
-        (trow[TF.bdd] == null ? '100*' : fmtNum(trow[TF.bdd], 0)) + '</span>';
+      const bddSrc = bddOf(b);                       // sudah termasuk aturan ikan 80
+      const isDefault = trow[TF.bdd] == null;        // TKPI tidak mencantumkan
+      bddEl.innerHTML = '<span class="bdd-auto" title="' +
+        (isDefault && isFishRow(trow)
+          ? 'BDD ikan tidak tercantum pada TKPI — dianggap 80% (DKBM)'
+          : 'BDD otomatis dari data TKPI 2019') + '">' +
+        fmtNum(bddSrc, 0) + (isDefault ? '*' : '') + '</span>';
       $('[data-calc="bk"]', tr).textContent = fmtNum(rc.c.bk, 1);
       $('[data-calc="energi"]', tr).textContent = fmtNum(rc.c.gizi.energi, 1);
       $('[data-calc="protein"]', tr).textContent = fmtNum(rc.c.gizi.protein, 2);
       $('[data-calc="lemak"]', tr).textContent = fmtNum(rc.c.gizi.lemak, 2);
       $('[data-calc="kh"]', tr).textContent = fmtNum(rc.c.gizi.kh, 2);
       let metaHtml = '<span class="kode-badge">' + trow[0] + '</span>';
-      if (trow[TF.bdd] == null) metaHtml += '<div class="bdd-note">BDD tidak tercantum pada TKPI — dianggap 100%.</div>';
+      if (isDefault && isFishRow(trow))
+        metaHtml += '<div class="bdd-note">BDD ikan tidak tercantum pada TKPI — dianggap 80% (DKBM).</div>';
+      else if (isDefault)
+        metaHtml += '<div class="bdd-note">BDD tidak tercantum pada TKPI — dianggap 100%.</div>';
       meta.innerHTML = metaHtml;
     } else {
       bddEl.textContent = '—';
@@ -667,8 +683,11 @@
     const trow = tkpiRow(b.kode);
     const g = c.gizi;
     const item = (l, v, u) => '<div class="dg-item"><b>' + l + ':</b> ' + (v == null ? '—' : fmtNum(v, 2)) + ' ' + u + '</div>';
+    const bddTxt = trow[TF.bdd] == null
+      ? (isFishRow(trow) ? '80* (ikan, tidak tercantum — DKBM)' : '100* (tidak tercantum)')
+      : fmtNum(trow[TF.bdd], 0) + '%';
     grid.innerHTML =
-      '<div class="dg-src">Kode TKPI: <b>' + trow[0] + '</b> • Sumber: <b>' + esc(trow[2]) + '</b> • per ' + fmtNum(parseNum(b.bb), 1) + ' g berat bersih • BDD TKPI: <b>' + (trow[TF.bdd] == null ? '100* (tidak tercantum)' : fmtNum(trow[TF.bdd], 0) + '%') + '</b></div>' +
+      '<div class="dg-src">Kode TKPI: <b>' + trow[0] + '</b> • Sumber: <b>' + esc(trow[2]) + '</b> • per ' + fmtNum(parseNum(b.bb), 1) + ' g berat bersih • BDD: <b>' + bddTxt + '</b></div>' +
       item('Energi', g.energi, 'kkal') + item('Protein', g.protein, 'g') + item('Lemak', g.lemak, 'g') +
       item('Karbohidrat', g.kh, 'g') + item('Serat', g.serat, 'g') + item('Air', g.air, 'g') + item('Abu', g.abu, 'g') +
       item('Kalsium', g.kalsium, 'mg') + item('Fosfor', g.fosfor, 'mg') + item('Besi', g.besi, 'mg') +
@@ -750,69 +769,41 @@
 
   function etiketHtml(pc) {
     const d = etiketData(pc);
+    // Etiket RINGKAS: tetap persegi panjang (≈ 2:1) seperti kartu aslinya —
+    // tidak memanjang ke bawah; semua teks diperkecil.
     return '<div class="etiket" data-etiket="' + pc.pk.id + '">' +
       '<div class="etiket-head">' +
       '<img class="etiket-logo" src="' + LOGO_DATAURI + '" alt="Logo Dietichen">' +
       '<div><span class="et-title">Dietichen — Etiket Menu MBG</span>' +
-      '<span class="et-sub">PROGRAM MAKAN BERGIZI GRATIS</span></div></div>' +
+      '<span class="et-sub">PROGRAM MAKAN BERGIZI GRATIS</span></div>' +
+      '<span class="et-paket">' + esc(d.paket) + (d.siklus ? ' · ' + esc(d.siklus) : '') + '</span></div>' +
       '<div class="etiket-body">' +
-      '<div class="etiket-row"><span class="e-lbl">Paket</span><span class="e-val">' + esc(d.paket) + (d.siklus ? ' · Siklus ' + esc(d.siklus) : '') + '</span></div>' +
-      (d.pengawasLengkap ? '<div class="etiket-row"><span class="e-lbl">Pengawas Gizi</span><span class="e-val">' + esc(d.pengawasLengkap) + '</span></div>' : '') +
-      '<div class="etiket-row"><span class="e-lbl">Penerima Manfaat</span><span class="e-val">' + esc(d.pm) + '</span></div>' +
-      '<div class="etiket-row"><span class="e-lbl">Jumlah Penerima Manfaat</span><span class="e-val">' + (d.jumlah > 0 ? fmtNum(d.jumlah, 0) + ' porsi' : '—') + '</span></div>' +
-      '<div class="etiket-row"><span class="e-lbl">Daftar Menu</span><span class="e-val">' + esc(d.menus || '(belum ada nama menu)') + '</span></div>' +
       '<div class="etiket-gizi">' +
       '<div class="eg-item"><div class="eg-val">' + fmtNum(d.tot.energi, 0) + '</div><div class="eg-lbl">Energi (kkal)</div></div>' +
       '<div class="eg-item"><div class="eg-val">' + fmtNum(d.tot.protein, 1) + '</div><div class="eg-lbl">Protein (g)</div></div>' +
       '<div class="eg-item"><div class="eg-val">' + fmtNum(d.tot.lemak, 1) + '</div><div class="eg-lbl">Lemak (g)</div></div>' +
       '<div class="eg-item"><div class="eg-val">' + fmtNum(d.tot.kh, 1) + '</div><div class="eg-lbl">Karbohidrat (g)</div></div>' +
       '</div>' +
+      '<div class="etiket-menu"><span class="em-lbl">Menu:</span> ' + esc(d.menus || '(belum ada nama menu)') + '</div>' +
       '<div class="etiket-harga"><span>Harga per Porsi</span><b>' + fmtRp(d.harga) + '</b></div>' +
       '</div>' +
       '<div class="etiket-foot"><span>Tanggal Cetak: <b>' + esc(d.tanggal) + '</b></span>' +
+      (d.pengawasLengkap ? '<span>' + esc(d.pengawasLengkap) + '</span>' : '') +
       '<span class="et-credit">Dietichen — by Febriani Purwaningsih, S.Gz, Dietisien</span></div>' +
       '<div class="etiket-act"><button type="button" class="btn btn-xs btn-secondary" data-act="png-etiket" data-paket="' + pc.pk.id + '">&#128247; PNG</button></div>' +
       '</div>';
   }
 
-  /* ---- Etiket sebagai gambar (canvas) — layout tinggi PAS dengan isi ---- */
+  /* ---- Etiket sebagai gambar (canvas) — kartu ringkas persegi panjang ----
+     Rasio tetap ±2,1 : 1 (lebar 760), tidak memanjang mengikuti jumlah teks. */
   function drawEtiketImage(pk, scale, cb) {
     const pc = paketCalc(pk);
     const d = etiketData(pc);
     const W = 760;
+    const H = 360;                                  // tinggi TETAP (persegi panjang)
     const TEAL = '#17797a', TEAL_DEEP = '#0c4647', INK = '#1f2d2d', SOFT = '#54676a',
       ORANGE = '#e8912d', AMBER_LINE = '#f3d9ab', TEAL_LINE = '#bfe0de';
     const F = (w, s) => (w ? w + ' ' : '') + (s || 15) + 'px "Segoe UI", Arial, sans-serif';
-
-    /* ukur dulu jumlah baris menu agar tinggi kartu PAS (tanpa ruang kosong) */
-    const probe = document.createElement('canvas').getContext('2d');
-    probe.font = F('700', 14.5);
-    const wrapProbe = (text, maxW, maxLines) => {
-      const words = String(text).split(' ');
-      const lines = []; let cur = '';
-      words.forEach(wd => {
-        const test = cur ? cur + ' ' + wd : wd;
-        if (probe.measureText(test).width > maxW && cur) {
-          lines.push(cur); cur = wd;
-          if (lines.length === maxLines) return;
-        } else cur = test;
-      });
-      if (cur && lines.length < maxLines) lines.push(cur);
-      return lines;
-    };
-    const menuLines = wrapProbe(d.menus || '(belum ada nama menu)', W - 230, 2);
-
-    const PAD_TOP = 94;
-    let y = PAD_TOP;
-    y += 23;                                      // baris Paket
-    if (d.pengawasLengkap) y += 23;               // baris Pengawas Gizi
-    y += 23 + 23;                                  // PM + jumlah
-    const yMenu = y;
-    const menuEnd = yMenu + (menuLines.length - 1) * 19;
-    const gy = menuEnd + 30, gh = 66, gap = 10;    // kotak gizi
-    const hy = gy + gh + 14, hh = 46;              // pita harga
-    const fh = 36;                                 // pita bawah
-    const H = hy + hh + 14 + fh + 4;
 
     const canvas = document.createElement('canvas');
     canvas.width = W * scale; canvas.height = H * scale;
@@ -860,43 +851,31 @@
 
     // header
     ctx.fillStyle = grad(0, 0, W, 0, '#fffdf7', '#fff6e3');
-    ctx.fillRect(3, 3, W - 6, 64);
+    ctx.fillRect(3, 3, W - 6, 60);
     ctx.strokeStyle = TEAL; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(3, 67); ctx.lineTo(W - 3, 67); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3, 63); ctx.lineTo(W - 3, 63); ctx.stroke();
 
     const img = new Image();
     img.onload = function () {
-      ctx.drawImage(img, 22, 10, 46, 46);
-      ctx.fillStyle = TEAL_DEEP; ctx.font = F('700', 19); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillText('Dietichen — Etiket Menu MBG', 82, 32);
-      ctx.fillStyle = ORANGE; ctx.font = F('700', 9.5);
-      ctx.fillText('P R O G R A M   M A K A N   B E R G I Z I   G R A T I S', 82, 50);
+      ctx.drawImage(img, 18, 8, 44, 44);
+      ctx.fillStyle = TEAL_DEEP; ctx.font = F('700', 18); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('Dietichen — Etiket Menu MBG', 74, 30);
+      ctx.fillStyle = ORANGE; ctx.font = F('700', 9);
+      ctx.fillText('P R O G R A M   M A K A N   B E R G I Z I   G R A T I S', 74, 47);
+      // pil "paket · siklus" di kanan header
+      ctx.font = F('800', 13);
+      const pilTxt = d.paket + (d.siklus ? ' · ' + d.siklus : '');
+      const pilW = ctx.measureText(pilTxt).width + 26;
+      const pilX = W - 18 - pilW;
+      ctx.fillStyle = grad(pilX, 8, pilX + pilW, 8 + 30, '#eef8f5', '#e2f2ec');
+      rr(pilX, 8, pilW, 30, 15); ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = TEAL_LINE; rr(pilX, 8, pilW, 30, 15); ctx.stroke();
+      ctx.fillStyle = TEAL_DEEP; ctx.textAlign = 'left';
+      ctx.fillText(pilTxt, pilX + 13, 28, pilW - 20);
 
-      // baris info
-      let yy = PAD_TOP;
-      const row = (yv, lbl, val, valBold) => {
-        ctx.fillStyle = SOFT; ctx.font = F('600', 13.5); ctx.textAlign = 'left';
-        ctx.fillText(lbl, 24, yv, 170);
-        ctx.fillStyle = INK; ctx.font = F(valBold ? '700' : '', 14.5);
-        ctx.fillText(val, 206, yv, W - 230);
-      };
-      row(yy, 'Paket', d.paket + (d.siklus ? ' · Siklus ' + d.siklus : ''), true);
-      yy += 23;
-      if (d.pengawasLengkap) {
-        row(yy, 'Pengawas Gizi', d.pengawasLengkap, true);
-        yy += 23;
-      }
-      row(yy, 'Penerima Manfaat', d.pm, true);
-      yy += 23;
-      row(yy, 'Jumlah Penerima Manfaat', d.jumlah > 0 ? fmtNum(d.jumlah, 0) + ' porsi' : '—', true);
-      yy += 23;
-      ctx.font = F('600', 13.5); ctx.fillStyle = SOFT;
-      ctx.fillText('Daftar Menu', 24, yMenu, 170);
-      ctx.fillStyle = INK; ctx.font = F('700', 14.5);
-      const lines = wrap(d.menus || '(belum ada nama menu)', W - 230, 2);
-      lines.forEach((ln, i) => ctx.fillText(ln, 206, yMenu + i * 19));
-
-      // kotak gizi
+      // kotak gizi (4 sejajar)
+      const gap = 10;
+      const gy = 78, gh = 62;
       const gw = (W - 48 - 3 * gap) / 4;
       const boxes = [
         [fmtNum(d.tot.energi, 0), 'Energi (kkal)'],
@@ -909,35 +888,46 @@
         ctx.fillStyle = grad(x, gy, x + gw, gy + gh, '#eef8f5', '#e2f2ec');
         rr(x, gy, gw, gh, 10); ctx.fill();
         ctx.lineWidth = 1.2; ctx.strokeStyle = TEAL_LINE; rr(x, gy, gw, gh, 10); ctx.stroke();
-        ctx.fillStyle = TEAL_DEEP; ctx.font = F('800', 19);
+        ctx.fillStyle = TEAL_DEEP; ctx.font = F('800', 17);
         ctx.textAlign = 'center';
-        ctx.fillText(bx[0], x + gw / 2, gy + 30);
-        ctx.fillStyle = SOFT; ctx.font = F('600', 9.5);
-        ctx.fillText(bx[1], x + gw / 2, gy + 49);
+        ctx.fillText(bx[0], x + gw / 2, gy + 28);
+        ctx.fillStyle = SOFT; ctx.font = F('600', 9);
+        ctx.fillText(bx[1], x + gw / 2, gy + 46);
       });
 
+      // daftar menu (2 baris, dipotong bila lebih)
+      const yMenu = gy + gh + 24;
+      ctx.fillStyle = SOFT; ctx.font = F('700', 12); ctx.textAlign = 'left';
+      ctx.fillText('Menu', 24, yMenu, 46);
+      ctx.fillStyle = INK; ctx.font = F('', 12.5);
+      const lines = wrap(d.menus || '(belum ada nama menu)', W - 96, 2);
+      lines.forEach((ln, i) => ctx.fillText(ln, 76, yMenu + i * 16, W - 100));
+
       // pita harga
+      const hy = yMenu + 36, hh = 40;
       ctx.fillStyle = grad(0, hy, W, hy + hh, '#fff6e8', '#fdf0da');
       rr(24, hy, W - 48, hh, 10); ctx.fill();
       ctx.lineWidth = 1.5; ctx.strokeStyle = AMBER_LINE; rr(24, hy, W - 48, hh, 10); ctx.stroke();
-      ctx.fillStyle = '#7c4f00'; ctx.font = F('700', 14.5); ctx.textAlign = 'left';
-      ctx.fillText('Harga per Porsi', 40, hy + 29);
-      ctx.fillStyle = ORANGE; ctx.font = F('800', 20); ctx.textAlign = 'right';
-      ctx.fillText(fmtRp(d.harga), W - 40, hy + 30);
+      ctx.fillStyle = '#7c4f00'; ctx.font = F('700', 13.5); ctx.textAlign = 'left';
+      ctx.fillText('Harga per Porsi', 40, hy + 26);
+      ctx.fillStyle = ORANGE; ctx.font = F('800', 18); ctx.textAlign = 'right';
+      ctx.fillText(fmtRp(d.harga), W - 40, hy + 27);
 
       // pita bawah
-      const fy = H - fh - 2;
-      ctx.fillStyle = grad(0, fy, W, fy + fh, '#eef8f5', '#e4f2ee');
-      ctx.fillRect(3, fy, W - 6, fh);
+      const fy = H - 34;
+      ctx.fillStyle = grad(0, fy, W, fy + 34, '#eef8f5', '#e4f2ee');
+      ctx.fillRect(3, fy, W - 6, 34);
       ctx.strokeStyle = TEAL_LINE; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(3, fy); ctx.lineTo(W - 3, fy); ctx.stroke();
-      ctx.fillStyle = SOFT; ctx.font = F('600', 11);
+      ctx.fillStyle = SOFT; ctx.font = F('600', 10);
       ctx.textAlign = 'left';
-      ctx.fillText('Tanggal Cetak: ' + d.tanggal, 24, fy + 23);
+      let footLeft = 'Tanggal Cetak: ' + d.tanggal;
+      if (d.pengawasLengkap) footLeft += '  •  ' + d.pengawasLengkap;
+      ctx.fillText(footLeft, 24, fy + 21, W - 300);
       ctx.textAlign = 'right';
       // lisensi: kecil, tidak tebal, di pojok kanan bawah
-      ctx.fillStyle = SOFT; ctx.font = F('', 9.5);
-      ctx.fillText('Dietichen — by Febriani Purwaningsih, S.Gz, Dietisien', W - 24, fy + 22);
+      ctx.fillStyle = SOFT; ctx.font = F('', 9);
+      ctx.fillText('Dietichen — by Febriani Purwaningsih, S.Gz, Dietisien', W - 24, fy + 20);
 
       cb(canvas);
     };
