@@ -27,18 +27,26 @@ FITUR SINGKAT:
   dihitung menyeluruh. Tombol "Tambah bahan" ada di dalam tabel di bawah
   tiap hidangan; hapus bahan dengan ikon tong sampah merah.
 - Food Cost                          : target harga per porsi, harga/kg per bahan
-  (semua bahan dari semua paket tampil sekaligus), bumbu opsional.
-- Analisis Kebutuhan Belanja (opsional) : mengakumulasi SELURUH paket dalam
+  (HANYA bahan paket aktif yang tampil; total belanja tetap mengakumulasi
+  seluruh siklus), bumbu opsional.
+- Analisis Kebutuhan Belanja (opsional) : menampilkan bahan PAKET AKTIF;
+  baris "Total Belanja 1 Siklus" tetap mengakumulasi SELURUH paket dalam
   siklus; buffer stock diatur per bahan (mis. ayam 10%, tempe 15%).
-- Etiket Makanan                     : satu etiket per paket; tampil berderet
-  (maksimal 4 kolom, ke bawah tidak terbatas — makin banyak paket makin
-  kecil kartunya). Unduh PNG per etiket, PNG semua sekaligus, atau PDF
-  seluruh etiket 1 siklus (2 etiket per halaman A4). Etiket memuat nama
-  pengawas gizi, paket, siklus, daftar menu, gizi makro, harga per porsi.
+- Etiket Makanan                     : satu etiket ringkas per paket
+  (persegi panjang, tidak memanjang ke bawah; maksimal 4 kolom, ke bawah
+  tidak terbatas). Unduh PNG per etiket atau PNG semua etiket sekaligus
+  (1 berkas). Susunan etiket atas ke bawah: judul + paket · siklus,
+  Pengawas Gizi & Penerima Manfaat, gizi makro, menu, harga per porsi;
+  footer: tanggal cetak + lisensi kecil. Susunan sama berlaku di layar,
+  PNG, dan Cetak.
 - Unduh Excel (.xlsx)                : rekap SATU SIKLUS penuh — sheet
   Ringkasan per paket, Rincian Bahan, Food Cost, Analisis Belanja siklus,
   Etiket, dan Target AKG. Tombolnya di bawah Analisis Kebutuhan Belanja.
 - Penyimpanan lokal                  : data tersimpan otomatis di peramban.
+- Warna                              : seluruh aksen oranye (tabel belanja,
+  tombol Excel, etiket) memakai tone krem-aprikot lembut (soft), bukan
+  oranye pekat. Fitur "Unduh PDF (1 siklus)" dihapus; gunakan Unduh PNG
+  (semua etiket) atau tombol Cetak lalu "Save as PDF" dari peramban.
 
 CATATAN PENTING:
 - Semua perhitungan berjalan di sisi klien (peramban); tidak ada data yang
@@ -63,6 +71,5 @@ Struktur berkas:
   js/data-akg.js        - data AKG 2019
   js/data-tkpi.js       - data TKPI 2019 (1.146 bahan)
   js/xlsx.js            - pembuat berkas Excel (murni, tanpa pustaka luar)
-  js/pdf.js             - pembuat berkas PDF etiket (murni, tanpa pustaka luar)
   js/app.js             - logika aplikasi
   assets/               - logo & ikon

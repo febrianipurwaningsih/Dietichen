@@ -776,8 +776,10 @@
       '<img class="etiket-logo" src="' + LOGO_DATAURI + '" alt="Logo Dietichen">' +
       '<div><span class="et-title">Dietichen — Etiket Menu MBG</span>' +
       '<span class="et-sub">PROGRAM MAKAN BERGIZI GRATIS</span></div>' +
-      '<span class="et-paket">' + esc(d.paket) + (d.siklus ? ' · ' + esc(d.siklus) : '') + '</span></div>' +
+        '<span class="et-paket">' + esc(d.paket) + (d.siklus ? ' · ' + esc(d.siklus) : '') + '</span></div>' +
       '<div class="etiket-body">' +
+      '<div class="etiket-idn"><span class="idn-l">Pengawas Gizi: <b>' + esc(d.pengawasLengkap || '—') + '</b></span>' +
+      '<span class="idn-r">Penerima Manfaat: <b>' + esc(d.pm) + '</b></span></div>' +
       '<div class="etiket-gizi">' +
       '<div class="eg-item"><div class="eg-val">' + fmtNum(d.tot.energi, 0) + '</div><div class="eg-lbl">Energi (kkal)</div></div>' +
       '<div class="eg-item"><div class="eg-val">' + fmtNum(d.tot.protein, 1) + '</div><div class="eg-lbl">Protein (g)</div></div>' +
@@ -788,7 +790,6 @@
       '<div class="etiket-harga"><span>Harga per Porsi</span><b>' + fmtRp(d.harga) + '</b></div>' +
       '</div>' +
       '<div class="etiket-foot"><span>Tanggal Cetak: <b>' + esc(d.tanggal) + '</b></span>' +
-      (d.pengawasLengkap ? '<span>' + esc(d.pengawasLengkap) + '</span>' : '') +
       '<span class="et-credit">Dietichen — by Febriani Purwaningsih, S.Gz, Dietisien</span></div>' +
       '<div class="etiket-act"><button type="button" class="btn btn-xs btn-secondary" data-act="png-etiket" data-paket="' + pc.pk.id + '">&#128247; PNG</button></div>' +
       '</div>';
@@ -802,7 +803,7 @@
     const W = 760;
     const H = 360;                                  // tinggi TETAP (persegi panjang)
     const TEAL = '#17797a', TEAL_DEEP = '#0c4647', INK = '#1f2d2d', SOFT = '#54676a',
-      ORANGE = '#e8912d', AMBER_LINE = '#f3d9ab', TEAL_LINE = '#bfe0de';
+      ORANGE = '#c98a4b', AMBER_LINE = '#ecd9bd', TEAL_LINE = '#bfe0de';
     const F = (w, s) => (w ? w + ' ' : '') + (s || 15) + 'px "Segoe UI", Arial, sans-serif';
 
     const canvas = document.createElement('canvas');
@@ -850,7 +851,7 @@
     rr(1.5, 1.5, W - 3, H - 3, 16); ctx.stroke();
 
     // header
-    ctx.fillStyle = grad(0, 0, W, 0, '#fffdf7', '#fff6e3');
+    ctx.fillStyle = grad(0, 0, W, 0, '#fffdf7', '#fdf6ea');
     ctx.fillRect(3, 3, W - 6, 60);
     ctx.strokeStyle = TEAL; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(3, 63); ctx.lineTo(W - 3, 63); ctx.stroke();
@@ -873,9 +874,29 @@
       ctx.fillStyle = TEAL_DEEP; ctx.textAlign = 'left';
       ctx.fillText(pilTxt, pilX + 13, 28, pilW - 20);
 
+      // baris identitas: pengawas gizi (kiri) & penerima manfaat (kanan)
+      const iy = 96, colW = (W - 48) / 2 - 14;
+      ctx.textAlign = 'left';
+      // kiri — "Pengawas Gizi:" + nama (label kecil soft, nilai ink)
+      ctx.font = F('700', 10); ctx.fillStyle = SOFT;
+      ctx.fillText('Pengawas Gizi:', 24, iy);
+      const pw = ctx.measureText('Pengawas Gizi: ').width;
+      ctx.font = F('700', 11.5); ctx.fillStyle = INK;
+      ctx.fillText(wrap(d.pengawasLengkap || '—', colW - pw, 1)[0] || '—', 24 + pw, iy);
+      // kanan — "Penerima Manfaat:" + kategori (rata kanan terhadap W-24)
+      ctx.font = F('700', 10); ctx.fillStyle = SOFT;
+      const mlw = ctx.measureText('Penerima Manfaat: ').width;
+      ctx.font = F('700', 11.5);
+      const pmTxt = wrap(d.pm, colW - mlw, 1)[0] || '';
+      const pmX = W - 24 - mlw - ctx.measureText(pmTxt).width;
+      ctx.font = F('700', 10); ctx.fillStyle = SOFT;
+      ctx.fillText('Penerima Manfaat:', pmX, iy);
+      ctx.font = F('700', 11.5); ctx.fillStyle = INK;
+      ctx.fillText(pmTxt, pmX + mlw, iy);
+
       // kotak gizi (4 sejajar)
       const gap = 10;
-      const gy = 78, gh = 62;
+      const gy = 128, gh = 66;
       const gw = (W - 48 - 3 * gap) / 4;
       const boxes = [
         [fmtNum(d.tot.energi, 0), 'Energi (kkal)'],
@@ -890,13 +911,13 @@
         ctx.lineWidth = 1.2; ctx.strokeStyle = TEAL_LINE; rr(x, gy, gw, gh, 10); ctx.stroke();
         ctx.fillStyle = TEAL_DEEP; ctx.font = F('800', 17);
         ctx.textAlign = 'center';
-        ctx.fillText(bx[0], x + gw / 2, gy + 28);
+        ctx.fillText(bx[0], x + gw / 2, gy + 30);
         ctx.fillStyle = SOFT; ctx.font = F('600', 9);
-        ctx.fillText(bx[1], x + gw / 2, gy + 46);
+        ctx.fillText(bx[1], x + gw / 2, gy + 51);
       });
 
       // daftar menu (2 baris, dipotong bila lebih)
-      const yMenu = gy + gh + 24;
+      const yMenu = gy + gh + 28;
       ctx.fillStyle = SOFT; ctx.font = F('700', 12); ctx.textAlign = 'left';
       ctx.fillText('Menu', 24, yMenu, 46);
       ctx.fillStyle = INK; ctx.font = F('', 12.5);
@@ -904,11 +925,11 @@
       lines.forEach((ln, i) => ctx.fillText(ln, 76, yMenu + i * 16, W - 100));
 
       // pita harga
-      const hy = yMenu + 36, hh = 40;
-      ctx.fillStyle = grad(0, hy, W, hy + hh, '#fff6e8', '#fdf0da');
+      const hy = yMenu + 40, hh = 40;
+      ctx.fillStyle = grad(0, hy, W, hy + hh, '#fdf7ef', '#f7efe3');
       rr(24, hy, W - 48, hh, 10); ctx.fill();
       ctx.lineWidth = 1.5; ctx.strokeStyle = AMBER_LINE; rr(24, hy, W - 48, hh, 10); ctx.stroke();
-      ctx.fillStyle = '#7c4f00'; ctx.font = F('700', 13.5); ctx.textAlign = 'left';
+      ctx.fillStyle = '#8a6a3f'; ctx.font = F('700', 13.5); ctx.textAlign = 'left';
       ctx.fillText('Harga per Porsi', 40, hy + 26);
       ctx.fillStyle = ORANGE; ctx.font = F('800', 18); ctx.textAlign = 'right';
       ctx.fillText(fmtRp(d.harga), W - 40, hy + 27);
@@ -921,9 +942,7 @@
       ctx.beginPath(); ctx.moveTo(3, fy); ctx.lineTo(W - 3, fy); ctx.stroke();
       ctx.fillStyle = SOFT; ctx.font = F('600', 10);
       ctx.textAlign = 'left';
-      let footLeft = 'Tanggal Cetak: ' + d.tanggal;
-      if (d.pengawasLengkap) footLeft += '  •  ' + d.pengawasLengkap;
-      ctx.fillText(footLeft, 24, fy + 21, W - 300);
+      ctx.fillText('Tanggal Cetak: ' + d.tanggal, 24, fy + 21, W - 280);
       ctx.textAlign = 'right';
       // lisensi: kecil, tidak tebal, di pojok kanan bawah
       ctx.fillStyle = SOFT; ctx.font = F('', 9);
@@ -975,40 +994,6 @@
     })();
   }
 
-  /* unduh PDF berisi SELURUH etiket siklus (2 etiket per halaman A4) */
-  function unduhEtiketPdf() {
-    const withData = state.paket.filter(pk => pk.rows.some(b => b.nama || (b.menu || '').trim()));
-    if (!withData.length) { showToast('Isi menu dan bahan terlebih dahulu untuk membuat etiket.'); return; }
-    const P = window.DietichenPDF;
-    if (!P) { showToast('Modul PDF tidak termuat.'); return; }
-    const doc = P.create({ title: 'Etiket Menu MBG — Siklus ' + (state.siklus.trim() || '(belum dinamai)') });
-    const canvases = [];
-    let i = 0;
-    (function next() {
-      if (i >= withData.length) {
-        // susun halaman: 2 etiket per halaman A4 portrait
-        for (let pg = 0; pg < canvases.length; pg += 2) {
-          doc.newPage(pg === 0);
-          if (pg === 0) {
-            doc.header('Etiket Menu MBG — Siklus ' + (state.siklus.trim() || '(belum dinamai)'),
-              withData.length + ' paket menu' + (state.siklus.trim() ? ' · ' + state.siklus.trim() : ''));
-          }
-          doc.image(canvases[pg], doc.etiketSlot(0));
-          if (canvases[pg + 1]) doc.image(canvases[pg + 1], doc.etiketSlot(1));
-          doc.footer();
-        }
-        downloadBlob(doc.blob(), 'Dietichen_Etiket_Siklus_' + slug(state.siklus || 'siklus') + '_' +
-          new Date().toISOString().slice(0, 10) + '.pdf');
-        showToast('PDF seluruh etiket siklus (' + withData.length + ' etiket) berhasil diunduh.');
-        return;
-      }
-      const pk = withData[i++];
-      drawEtiketImage(pk, 2, function (canvas) {
-        canvases.push(canvas);
-        setTimeout(next, 60);
-      });
-    })();
-  }
   /* ============ 11. Autocomplete TKPI ============ */
   function attachAutocomplete(input, onPick) {
     let drop = null, items = [], active = -1;
@@ -1268,7 +1253,6 @@
     saveState();
   });
   $('#btnUnduhEtiket').addEventListener('click', unduhSemuaEtiketPng);
-  $('#btnUnduhEtiketPdf').addEventListener('click', unduhEtiketPdf);
   $('#btnCetakEtiket').addEventListener('click', () => window.print());
 
   /* ---------- Unduh berkas ---------- */
