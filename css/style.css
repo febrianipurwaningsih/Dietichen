@@ -345,6 +345,12 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
 .etiket-foot b{color:var(--teal-deep)}
 .et-credit{font-size:.62rem;font-weight:400;color:var(--ink-soft)}
 .etiket-empty{color:var(--ink-soft);font-size:.9rem}
+/* tombol unduh PNG di dalam kartu etiket (v3.5) */
+.etiket-foot{gap:6px 12px}
+.et-png{display:inline-flex;align-items:center;gap:5px;margin-left:auto;background:#fff;border:1.5px solid var(--teal-line);border-radius:999px;padding:3px 11px;font-size:.66rem;font-weight:800;color:var(--teal-deep);cursor:pointer;transition:.15s;font-family:inherit;line-height:1.25}
+.et-png svg{width:13px;height:13px;flex:0 0 auto}
+.et-png:hover{border-color:var(--teal);background:var(--teal-bg);filter:brightness(1.02)}
+.et-png:active{transform:translateY(1px)}
 
 /* ---------- Toast ---------- */
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--teal-deep);color:#fff;padding:11px 22px;border-radius:99px;font-size:.9rem;box-shadow:0 8px 26px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
@@ -382,6 +388,7 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
   .akg-cols{grid-template-columns:1fr}
   .etiket-gizi{grid-template-columns:repeat(2,1fr)}
   .etiket-row .e-lbl{min-width:120px}
+  .et-png{font-size:.62rem;padding:2px 9px}
   .tbl-hint-mobile{display:block}
   .pengawas-bar{grid-template-columns:1fr}
   .bahan-nama-wrap{gap:4px}
@@ -397,6 +404,7 @@ details.cmp-more summary{cursor:pointer;color:var(--teal-dark);font-weight:700;f
   #view-workspace > .panel:not(#etiketPanel){display:none !important}
   #etiketPanel{box-shadow:none;border:none;padding:0;margin:0}
   #etiketPanel .panel-head{display:none}
+  .et-png{display:none !important}
   .etiket-list{display:grid !important;grid-template-columns:repeat(2,1fr) !important;gap:10px}
   .etiket-gizi{grid-template-columns:repeat(2,1fr)}
   .etiket{page-break-inside:avoid;break-inside:avoid;border:1.5px solid #333;box-shadow:none;max-width:100%}

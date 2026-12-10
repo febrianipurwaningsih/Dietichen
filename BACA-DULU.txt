@@ -1,5 +1,5 @@
 ================================================
- DIETICHEN v3.4 — Worksheet Digital Pengawas Gizi MBG
+ DIETICHEN v3.5 — Worksheet Digital Pengawas Gizi MBG
  by Febriani Purwaningsih, S.Gz, Dietisien
 ================================================
 
@@ -38,9 +38,9 @@ FITUR SINGKAT:
   tidak terbatas). Susunan etiket atas ke bawah: judul + paket · siklus,
   Pengawas Gizi & Penerima Manfaat, gizi makro (kini termasuk Serat), menu,
   harga per porsi;
-  footer: tanggal cetak + lisensi kecil. Susunan sama berlaku di layar, Cetak, dan gambar PNG. Tombol
-  "Unduh Etiket (PNG)" menghasilkan SATU gambar berisi seluruh etiket
-  siklus (semua paket dalam gambar yang sama).
+  footer: tanggal cetak + lisensi kecil. Susunan sama berlaku di layar, Cetak, dan gambar PNG. Tombol PNG kecil
+  di pojok kanan bawah SETIAP kartu etiket (v3.5) mengunduh gambar
+  etiket KARTU ITU SAJA (per paket, skala 2x).
 - Unduh Excel (.xlsx)                : rekap SATU SIKLUS penuh — sheet
   Ringkasan per paket, Rincian Bahan, Food Cost, Analisis Belanja siklus,
   Etiket, dan Target AKG. Tombolnya di bawah Analisis Kebutuhan Belanja.
@@ -49,8 +49,8 @@ FITUR SINGKAT:
   tombol Excel, etiket) memakai tone krem-aprikot lembut (soft) dan tampil FLAT tanpa gradasi
   pada header tabel belanja. Fitur "Unduh PDF (1 siklus)" dihapus; gunakan
   tombol Cetak lalu "Save as PDF" dari peramban. Tombol "Unduh Etiket
-  (PNG)" tersedia kembali sejak v3.4 (semua etiket siklus dalam satu
-  gambar).
+  (PNG)" di header panel dihapus sejak v3.5; pengunduhan pindah ke
+  tombol PNG di dalam tiap kartu etiket.
 
 CATATAN PENTING:
 - Semua perhitungan berjalan di sisi klien (peramban); tidak ada data yang
