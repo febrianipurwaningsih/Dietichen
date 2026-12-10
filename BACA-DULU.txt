@@ -1,5 +1,5 @@
 ================================================
- DIETICHEN v3.2 — Worksheet Digital Pengawas Gizi MBG
+ DIETICHEN v3.3 — Worksheet Digital Pengawas Gizi MBG
  by Febriani Purwaningsih, S.Gz, Dietisien
 ================================================
 
@@ -34,19 +34,18 @@ FITUR SINGKAT:
   siklus; buffer stock diatur per bahan (mis. ayam 10%, tempe 15%).
 - Etiket Makanan                     : satu etiket ringkas per paket
   (persegi panjang, tidak memanjang ke bawah; maksimal 4 kolom, ke bawah
-  tidak terbatas). Unduh PNG per etiket atau PNG semua etiket sekaligus
-  (1 berkas). Susunan etiket atas ke bawah: judul + paket · siklus,
+  tidak terbatas). Susunan etiket atas ke bawah: judul + paket · siklus,
   Pengawas Gizi & Penerima Manfaat, gizi makro, menu, harga per porsi;
-  footer: tanggal cetak + lisensi kecil. Susunan sama berlaku di layar,
-  PNG, dan Cetak.
+  footer: tanggal cetak + lisensi kecil. Susunan sama berlaku di layar dan Cetak.
 - Unduh Excel (.xlsx)                : rekap SATU SIKLUS penuh — sheet
   Ringkasan per paket, Rincian Bahan, Food Cost, Analisis Belanja siklus,
   Etiket, dan Target AKG. Tombolnya di bawah Analisis Kebutuhan Belanja.
 - Penyimpanan lokal                  : data tersimpan otomatis di peramban.
 - Warna                              : seluruh aksen oranye (tabel belanja,
-  tombol Excel, etiket) memakai tone krem-aprikot lembut (soft), bukan
-  oranye pekat. Fitur "Unduh PDF (1 siklus)" dihapus; gunakan Unduh PNG
-  (semua etiket) atau tombol Cetak lalu "Save as PDF" dari peramban.
+  tombol Excel, etiket) memakai tone krem-aprikot lembut (soft) dan tampil FLAT tanpa gradasi
+  pada header tabel belanja. Fitur "Unduh PDF (1 siklus)" dan "Unduh
+  gambar etiket" dihapus; gunakan tombol Cetak lalu "Save as PDF"
+  dari peramban.
 
 CATATAN PENTING:
 - Semua perhitungan berjalan di sisi klien (peramban); tidak ada data yang
